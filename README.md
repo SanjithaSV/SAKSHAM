@@ -20,7 +20,9 @@ e:\SAKHSAM\
 ├── README.md                             # Setup, execution, feature matrix, limitations & roadmap
 ├── docs\
 │   ├── ARCHITECTURE.md                   # 3-layer architecture, 24-entity schema, RAG & consent design
-│   └── API_DOCUMENTATION.md              # Full REST API reference & RBAC rules
+│   ├── API_DOCUMENTATION.md              # Full REST API reference & RBAC rules
+│   ├── PHASE_2A_AUDIT_REPORT.md          # Phase 2A technical, security & legal-knowledge audit
+│   └── PHASE_2A_1_CORRECTION_REPORT.md   # Phase 2A.1 defect correction & stabilisation report
 ├── storage\
 │   └── documents\                        # Private non-public local object storage directory (dev default)
 ├── backend\
@@ -34,7 +36,9 @@ e:\SAKHSAM\
 │   │       └── 0001_initial_saksham_schema.py  # 24-entity DDL + PostgreSQL pgvector extension support
 │   ├── app\
 │   │   ├── config.py                     # Pydantic Settings environment loader
+│   │   ├── crypto.py                     # NIST AES-256-GCM binary & database text authenticated encryption
 │   │   ├── database.py                   # SQLAlchemy 2.0 engine & session management
+│   │   ├── migrate_encryption.py         # Controlled non-destructive legacy plaintext -> AES-256-GCM migrator
 │   │   ├── models.py                     # All 24 relational entities (Users, Cases, Consent, RAG, Audit)
 │   │   ├── schemas.py                    # Pydantic v2 request/response validation schemas
 │   │   ├── security.py                   # Bcrypt hashing, JWT auth, RBAC, Case/Document consent guards, AuditLog
@@ -55,7 +59,10 @@ e:\SAKHSAM\
 │   │       ├── lawyers_and_consent.py    # Lawyer directory, consultations & granular revocable permissions
 │   │       └── cases_and_workspace.py    # Client/Lawyer dashboards, 11-panel case workspace, tasks & drafting
 │   └── tests\
-│       └── test_saksham_api.py           # End-to-end API, RAG, PDF extraction & consent-isolation security tests
+│       ├── conftest.py                   # Isolated temp SQLite DB + dynamic ephemeral AES-256-GCM key fixture
+│       ├── test_saksham_api.py           # End-to-end API, RAG, PDF extraction & consent-isolation tests
+│       ├── test_phase2a_audit_suite.py   # Phase 2A Alembic, security IDOR/leak, 6-doc & persistence tests
+│       └── test_phase2a_1_corrections.py # Phase 2A.1 encryption, key error, embedding space & RAG regressions
 └── frontend\
     ├── index.html
     ├── package.json
@@ -93,9 +100,25 @@ e:\SAKHSAM\
 
 ## Quick Start Instructions
 
-### 1. Environment Configuration
-Copy `.env.example` to `.env` in the project root (`e:\SAKHSAM\.env`) if you wish to customise settings.
-Out of the box, SAKSHAM runs in zero-configuration local development mode using SQLite, private local file storage (`storage/documents`), and **Grounded RAG Demonstration Mode** (no paid API keys required).
+### 1. Environment Configuration & Encryption-at-Rest Key Setup
+Copy `.env.example` to `.env` in the project root (`e:\SAKHSAM\.env`) or `backend\.env`.
+
+Out of the box, SAKSHAM runs using SQLite and **Grounded RAG Demonstration Mode** (no paid AI API keys required). However, to protect sensitive client documents and extracted text, **local document uploads require an AES-256-GCM encryption key** loaded strictly from the environment (never hardcoded):
+
+```powershell
+# Generate a fresh 32-byte URL-safe base64 AES-256-GCM key:
+python -c "import os, base64; print(base64.urlsafe_b64encode(os.urandom(32)).decode())"
+```
+
+Set `DOCUMENT_ENCRYPTION_KEY=<generated-key>` (and optional `DOCUMENT_ENCRYPTION_KEY_ID=k1`) in `.env`:
+- **How storage encryption works**: Every uploaded file on local disk is encrypted with **AES-256-GCM** (`SKM1\x01` envelope, random 96-bit nonce, AAD bound to `key_id` + `storage_key`). Every `documents.extracted_text` value in SQLite is encrypted separately (`ENC:AES256GCM:v1:<key_id>:...`, AAD bound to `key_id` + `document_id`).
+- **Missing or invalid key behaviour**: Public legal guides, intake, and login continue to work, and `/api/v1/health` + the UI accurately report that encryption at rest is unconfigured (`KEY_MISSING` / `KEY_INVALID`). Document uploads and encrypted downloads fail closed with `HTTP 503` rather than writing plaintext to disk or leaking keys/ciphertext.
+- **Migrating legacy unencrypted records**: When a valid `DOCUMENT_ENCRYPTION_KEY` is configured, startup automatically upgrades any legacy unencrypted files and plaintext `extracted_text` rows in-place. You can also run the idempotent migration manually:
+  ```powershell
+  cd e:\SAKHSAM\backend
+  .\.venv\Scripts\python.exe -m app.migrate_encryption
+  ```
+- **Key rotation limitation**: Each encrypted envelope records its `key_id` (`DOCUMENT_ENCRYPTION_KEY_ID`), and decryption currently validates against the single active `DOCUMENT_ENCRYPTION_KEY`. Rotating to a new key requires a dual-key (`PREVIOUS_DOCUMENT_ENCRYPTION_KEY` -> `DOCUMENT_ENCRYPTION_KEY`) re-encryption pass before retiring the old key; swapping the active key without re-encrypting existing blobs causes authenticated GCM tag verification to fail safely with `HTTP 503`.
 
 ### 2. Backend Setup & Execution (FastAPI + Python 3.11+)
 ```powershell
@@ -143,17 +166,18 @@ On startup, SAKSHAM seeds clearly badged `[DEMO]` profiles (never fabricating re
 
 ---
 
-## Production Database Setup (PostgreSQL + `pgvector`)
+## Database Architecture: Current SQLite Limitations & PostgreSQL + `pgvector` Migration Plan
 
-For production deployments:
+### Current Local SQLite Limitations
+1. **Concurrency**: SQLite uses database-level write locking (`check_same_thread=False`), which is suitable for single-node local development and testing but unsuitable for concurrent multi-user writes or multi-worker Gunicorn/Uvicorn deployments.
+2. **In-Python Vector Similarity**: In SQLite mode, `legal_document_chunks.embedding_vector` is stored as a JSON float array accompanied by provider metadata (`embedding_provider`, `embedding_model`, `embedding_dimensions`), and cosine similarity is evaluated in Python across the curated corpus rather than via SQL ANN indexes.
+3. **Full-Text Search over Encrypted Extracts**: Because `documents.extracted_text` is encrypted at rest with AES-256-GCM, `?q=` document search decrypts only the authenticated user's authorised documents in memory rather than using an unencrypted SQL `FTS5` index.
+
+### Planned PostgreSQL + `pgvector` Migration Roadmap
+The SQLAlchemy 2.0 dependency (`psycopg[binary]==3.2.4` and `pgvector==0.3.6`) is installed in `backend/requirements.txt`, and `alembic/versions/0001_initial_saksham_schema.py` contains conditional PostgreSQL DDL (`CREATE EXTENSION IF NOT EXISTS vector` and `embedding_pgvector vector(1536)`). **Note:** SQL-level `pgvector` similarity queries (`<=>` cosine distance operator and HNSW/IVFFlat indexing) are **not yet active** in `rag.py` and will be enabled in Phase 2B once tested against a live PostgreSQL + `pgvector` instance:
 1. Provision PostgreSQL 15+ with the `pgvector` extension installed.
-2. Create the database and configure `.env`:
-   ```env
-   DATABASE_URL=postgresql+psycopg://saksham_user:strong_password@localhost:5432/saksham_db
-   ENABLE_PGVECTOR=true
-   SECRET_KEY=<generate-64-char-random-secret>
-   ```
-3. Run `alembic upgrade head` inside `backend/`. Migration `0001_initial_saksham` automatically executes `CREATE EXTENSION IF NOT EXISTS vector` and provisions the `embedding_pgvector vector(1536)` column on `legal_document_chunks`.
+2. Configure `.env` with `DATABASE_URL=postgresql+psycopg://saksham_user:strong_password@localhost:5432/saksham_db` and `ENABLE_PGVECTOR=true`.
+3. Replace `Base.metadata.create_all` inside Alembic revisions with explicit table-level Alembic `op.create_table` migrations, align `embedding_pgvector` column dimensionality with the active `EmbeddingDescriptor`, and add an HNSW cosine index (`vector_cosine_ops`) before switching `hybrid_retrieve_provisions` to SQL vector operators.
 
 ---
 
@@ -171,7 +195,7 @@ For production deployments:
 ### Partially Implemented (Interfaces & Foundations Ready)
 - **Multilingual UI (`en`, `kn`, `hi`)**: Language selector and core navigation/hero strings implemented for English, Kannada, and Hindi with an explicit `UI Preview` honesty badge; full certified legal translation of statutory summaries is pending human legal-linguistic review.
 - **OCR for Scanned Images / Non-Text PDFs**: Scanned files are validated, stored securely, and flagged `OCR_REQUIRED` with adapter hooks ready for Tesseract / cloud OCR workers.
-- **External LLM & Legal NLP Connectors**: `OpenAIChatProvider`, `compatible` OSS LLM provider, and `OpenNyAI` / `InLegalBERT` HTTP adapter hooks are implemented and configurable via `.env`; defaults to deterministic local `GroundedDemonstrationProvider` until credentials/endpoints are supplied.
+- **External LLM & Legal NLP Connectors**: `OpenAIChatProvider`, `compatible` OSS LLM provider, provider-aware embedding space management (`local-domain-bow` 82-d, `openai` 1536-d/3072-d, `compatible`), and heuristic Indian legal regex entity extraction (`heuristic-regex-ner-v1.1`) are implemented and configurable via `.env`. **Note:** `OpenNyAI` and `InLegalBERT` are **not** integrated yet and remain planned future adapters; the system defaults honestly to `GroundedDemonstrationProvider` and deterministic regex extraction when external credentials are not configured.
 - **Password Recovery Email Delivery**: Privacy-preserving endpoint and audit workflow implemented; requires production SMTP provider credentials to dispatch live emails.
 
 ### Pending Future Milestones

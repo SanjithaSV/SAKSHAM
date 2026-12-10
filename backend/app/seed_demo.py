@@ -8,6 +8,7 @@ IMPORTANT ETHICAL SAFEGUARD:
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
 
+from app.crypto import inspect_encryption_key_status
 from app.intelligence.evidence_pipeline import run_document_intelligence_pipeline
 from app.models import (
     AccessPermission,
@@ -314,55 +315,58 @@ def seed_demonstration_data(db: Session) -> None:
         ]
     )
 
-    # 4. Two Demo Documents: Doc 1 shared with Lawyer, Doc 2 KEPT PRIVATE by Client (demonstrating granular consent!)
-    storage = get_storage_adapter()
-    doc1_bytes = (
-        b"DEMO EXTRACT - KARNATAKA BHOOMI RTC / PAHANI SUMMARY (DEMONSTRATION DATA)\n"
-        b"District: Mysuru | Taluk: Mysuru | Village: Ilavala\n"
-        b"Survey No: 48/2 | Extent: 2 Acres 15 Guntas\n"
-        b"Recorded Khatedar: Late Sri. Prakash Rao S/o Narayana Rao\n"
-        b"Mutation Reference: MR No. H14/2026-27 (Pending Objection)\n"
-        b"Date of Extract: 02/12/2026\n"
-    )
-    key1, hash1 = storage.save_bytes(doc1_bytes, "demo_mysuru_rtc_sy48_2.txt")
-    doc1 = Document(
-        owner_user_id=client_user.id,
-        case_id=demo_case.id,
-        original_filename="demo_mysuru_rtc_sy48_2.txt",
-        storage_key=key1,
-        mime_type="text/plain",
-        file_size_bytes=len(doc1_bytes),
-        sha256_hash=hash1,
-        category="PROPERTY_DOCUMENT",
-        description="[DEMO DOCUMENT] Bhoomi RTC extract for Survey No. 48/2, Mysuru (Shared with Lawyer)",
-        is_demo=True,
-    )
-    db.add(doc1)
-    db.flush()
+    # 4. Two Demo Documents (seeded when encryption key is configured; skipped cleanly otherwise so startup never crashes)
+    key_ready, _ = inspect_encryption_key_status()
+    doc1 = None
+    if key_ready:
+        storage = get_storage_adapter()
+        doc1_bytes = (
+            b"DEMO EXTRACT - KARNATAKA BHOOMI RTC / PAHANI SUMMARY (DEMONSTRATION DATA)\n"
+            b"District: Mysuru | Taluk: Mysuru | Village: Ilavala\n"
+            b"Survey No: 48/2 | Extent: 2 Acres 15 Guntas\n"
+            b"Recorded Khatedar: Late Sri. Prakash Rao S/o Narayana Rao\n"
+            b"Mutation Reference: MR No. H14/2026-27 (Pending Objection)\n"
+            b"Date of Extract: 02/12/2026\n"
+        )
+        key1, hash1 = storage.save_bytes(doc1_bytes, "demo_mysuru_rtc_sy48_2.txt")
+        doc1 = Document(
+            owner_user_id=client_user.id,
+            case_id=demo_case.id,
+            original_filename="demo_mysuru_rtc_sy48_2.txt",
+            storage_key=key1,
+            mime_type="text/plain",
+            file_size_bytes=len(doc1_bytes),
+            sha256_hash=hash1,
+            category="PROPERTY_DOCUMENT",
+            description="[DEMO DOCUMENT] Bhoomi RTC extract for Survey No. 48/2, Mysuru (Shared with Lawyer)",
+            is_demo=True,
+        )
+        db.add(doc1)
+        db.flush()
 
-    doc2_bytes = (
-        b"DEMO PERSONAL FINANCIAL NOTE (PRIVATE CLIENT VAULT - NOT SHARED WITH LAWYER YET)\n"
-        b"Father's Bank Fixed Deposit Reference at Mysuru Main Branch: Rs. 8,50,000\n"
-        b"Date noted: 20/02/2025 | Elder brother Sri. Raghavendra Rao listed as nominee.\n"
-    )
-    key2, hash2 = storage.save_bytes(doc2_bytes, "demo_private_fd_notes_unshared.txt")
-    doc2 = Document(
-        owner_user_id=client_user.id,
-        case_id=demo_case.id,
-        original_filename="demo_private_fd_notes_unshared.txt",
-        storage_key=key2,
-        mime_type="text/plain",
-        file_size_bytes=len(doc2_bytes),
-        sha256_hash=hash2,
-        category="FINANCIAL_RECORD",
-        description="[DEMO PRIVATE DOCUMENT] Personal notes on Father's FD — Kept private by client until explicitly shared",
-        is_demo=True,
-    )
-    db.add(doc2)
-    db.flush()
+        doc2_bytes = (
+            b"DEMO PERSONAL FINANCIAL NOTE (PRIVATE CLIENT VAULT - NOT SHARED WITH LAWYER YET)\n"
+            b"Father's Bank Fixed Deposit Reference at Mysuru Main Branch: Rs. 8,50,000\n"
+            b"Date noted: 20/02/2025 | Elder brother Sri. Raghavendra Rao listed as nominee.\n"
+        )
+        key2, hash2 = storage.save_bytes(doc2_bytes, "demo_private_fd_notes_unshared.txt")
+        doc2 = Document(
+            owner_user_id=client_user.id,
+            case_id=demo_case.id,
+            original_filename="demo_private_fd_notes_unshared.txt",
+            storage_key=key2,
+            mime_type="text/plain",
+            file_size_bytes=len(doc2_bytes),
+            sha256_hash=hash2,
+            category="FINANCIAL_RECORD",
+            description="[DEMO PRIVATE DOCUMENT] Personal notes on Father's FD — Kept private by client until explicitly shared",
+            is_demo=True,
+        )
+        db.add(doc2)
+        db.flush()
 
-    run_document_intelligence_pipeline(db, doc1, doc1_bytes)
-    run_document_intelligence_pipeline(db, doc2, doc2_bytes)
+        run_document_intelligence_pipeline(db, doc1, doc1_bytes)
+        run_document_intelligence_pipeline(db, doc2, doc2_bytes)
 
     # 5. Explicit ConsentRecord & AccessPermissions (Case access + ONLY doc1 access; doc2 is NOT shared!)
     consent = ConsentRecord(
@@ -379,17 +383,19 @@ def seed_demonstration_data(db: Session) -> None:
     db.add(consent)
     db.flush()
 
-    db.add_all(
-        [
-            AccessPermission(
-                case_id=demo_case.id,
-                document_id=None,
-                granted_by_user_id=client_user.id,
-                grantee_user_id=lawyer_1.id,
-                consent_record_id=consent.id,
-                permission_type="CASE_COLLABORATE",
-                is_active=True,
-            ),
+    perms_to_add = [
+        AccessPermission(
+            case_id=demo_case.id,
+            document_id=None,
+            granted_by_user_id=client_user.id,
+            grantee_user_id=lawyer_1.id,
+            consent_record_id=consent.id,
+            permission_type="CASE_COLLABORATE",
+            is_active=True,
+        )
+    ]
+    if doc1 is not None:
+        perms_to_add.append(
             AccessPermission(
                 case_id=demo_case.id,
                 document_id=doc1.id,
@@ -398,9 +404,9 @@ def seed_demonstration_data(db: Session) -> None:
                 consent_record_id=consent.id,
                 permission_type="DOCUMENT_READ",
                 is_active=True,
-            ),
-        ]
-    )
+            )
+        )
+    db.add_all(perms_to_add)
 
     db.add(
         ConsultationRequest(
@@ -411,7 +417,7 @@ def seed_demonstration_data(db: Session) -> None:
             client_message="Namaste Madam, please review my father's Mysuru property RTC and guide me on stopping unilateral mutation.",
             lawyer_response_note="Accepted. I have reviewed the Survey No. 48/2 RTC summary. Please upload the Death Certificate and Family Tree (Vamshavruksha) prior to our video call.",
             preferred_mode="VIDEO",
-            shared_document_ids=[doc1.id],
+            shared_document_ids=[doc1.id] if doc1 is not None else [],
             consent_record_id=consent.id,
             responded_at=datetime.now(timezone.utc),
         )

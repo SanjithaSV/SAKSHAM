@@ -10,13 +10,8 @@ from app.seed_demo import seed_demonstration_data
 
 
 def _setup_db():
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        ingest_curated_legal_knowledge(db)
-        seed_demonstration_data(db)
-    finally:
-        db.close()
+    """Database and demo corpus seeding are isolated per-test via conftest.py."""
+    return None
 
 
 def _make_sample_pdf_bytes() -> bytes:

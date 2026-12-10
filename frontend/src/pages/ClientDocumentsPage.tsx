@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiRequest, downloadPrivateDocument } from '../api/client';
+import { useAuth } from '../context/AuthContext';
 
 const CATEGORY_LABELS: Record<string, string> = {
   PROPERTY_DOCUMENT: 'Property Documents (RTC / Khata / EC)',
@@ -28,6 +29,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const ClientDocumentsPage: React.FC = () => {
+  const { systemHealth } = useAuth();
   const [searchParams] = useSearchParams();
   const preselectCaseId = searchParams.get('caseId') || '';
   const preselectCat = searchParams.get('category') || 'PROPERTY_DOCUMENT';
@@ -104,11 +106,23 @@ export const ClientDocumentsPage: React.FC = () => {
     }
   };
 
+  const handleDownload = async (docId: string, filename: string) => {
+    setError('');
+    try {
+      await downloadPrivateDocument(docId, filename);
+    } catch (err: any) {
+      setError(err.message || 'Unable to download document.');
+    }
+  };
+
+  const storageSec = systemHealth?.storage_security;
+  const encryptionActive = storageSec?.encryption_at_rest_active ?? false;
+
   return (
     <div className="space-y-6">
       <div>
         <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
-          Private Encrypted Evidence Vault
+          {storageSec?.security_mode_label || 'Private Permission-Gated Evidence Vault'}
         </span>
         <h1 className="text-2xl font-extrabold text-indigoDeep">My Documents</h1>
         <p className="text-sm text-charcoal-muted">
@@ -116,6 +130,17 @@ export const ClientDocumentsPage: React.FC = () => {
           file unless you explicitly turn on sharing for that file.
         </p>
       </div>
+
+      {storageSec && !encryptionActive && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-semibold text-amber-900 flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>
+            Storage Mode Notice: {storageSec.security_mode_label}. New document uploads require a valid 32-byte{' '}
+            <code>DOCUMENT_ENCRYPTION_KEY</code> in the server configuration so files and extracted text are encrypted
+            at rest with AES-256-GCM.
+          </span>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-800 flex items-center gap-2">
@@ -262,11 +287,23 @@ export const ClientDocumentsPage: React.FC = () => {
                   </div>
 
                   {doc.metadata?.extraction_summary && (
-                    <div className="rounded-lg bg-canvasWarm p-3 border border-indigoDeep-100/60 text-xs space-y-1">
-                      <div className="font-bold text-indigoDeep">
-                        Automated Intelligence ({doc.processing_status} · Unverified):
+                    <div className="rounded-lg bg-canvasWarm p-3 border border-indigoDeep-100/60 text-xs space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <span className="font-bold text-indigoDeep">
+                          Automated Intelligence ({doc.processing_status} · Unverified):
+                        </span>
+                        {doc.metadata?.is_ambiguous_classification && (
+                          <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                            Ambiguous Type — Review Category
+                          </span>
+                        )}
                       </div>
                       <div className="text-charcoal-muted">{doc.metadata.extraction_summary}</div>
+                      {doc.metadata?.supporting_indicators?.length > 0 && (
+                        <div className="text-[11px] text-charcoal-muted">
+                          <strong>Indicators:</strong> {doc.metadata.supporting_indicators.slice(0, 4).join(', ')}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -298,7 +335,7 @@ export const ClientDocumentsPage: React.FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => downloadPrivateDocument(doc.id, doc.original_filename)}
+                      onClick={() => handleDownload(doc.id, doc.original_filename)}
                       className="saksham-btn-teal py-1.5 px-3 text-xs"
                     >
                       <Download className="h-3.5 w-3.5" /> Download
@@ -335,6 +372,16 @@ export const ClientDocumentsPage: React.FC = () => {
                 <div>
                   <strong>Legal Verification:</strong>{' '}
                   {previewDoc.metadata?.is_legally_verified ? 'Advocate Verified' : 'Unverified Automated Extract'}
+                </div>
+                <div>
+                  <strong>Inferred Type:</strong>{' '}
+                  {previewDoc.metadata?.inferred_document_type || previewDoc.category} (
+                  {Math.round((previewDoc.metadata?.classification_confidence ?? 0) * 100)}%
+                  {previewDoc.metadata?.is_ambiguous_classification ? ' · Ambiguous' : ''})
+                </div>
+                <div>
+                  <strong>Encryption at Rest:</strong>{' '}
+                  {previewDoc.encryption_at_rest?.file_encrypted ? 'AES-256-GCM Encrypted' : 'Legacy Unencrypted Record'}
                 </div>
                 <div className="col-span-2 break-all">
                   <strong>SHA-256 Integrity Hash:</strong> {previewDoc.sha256_hash}

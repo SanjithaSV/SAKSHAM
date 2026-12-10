@@ -475,7 +475,11 @@ export const LawyerCasesWorkspacePage: React.FC = () => {
                             <div className="text-charcoal-muted mt-0.5">{doc.extraction_notice}</div>
                           </div>
                           <button
-                            onClick={() => downloadPrivateDocument(doc.id, doc.original_filename)}
+                            onClick={() =>
+                              downloadPrivateDocument(doc.id, doc.original_filename).catch((err: any) =>
+                                setError(err.message || 'Unable to download document.')
+                              )
+                            }
                             className="saksham-btn-teal text-xs py-1.5 px-3 shrink-0"
                           >
                             <Download className="h-3.5 w-3.5" /> Download

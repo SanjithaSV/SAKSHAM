@@ -226,7 +226,9 @@ export const LandingPage: React.FC = () => {
               icon: FolderLock,
               step: 'Step 3',
               title: 'Organise Your Evidence',
-              body: 'Store deeds, RTC/Khata extracts, certificates, or bills in an encrypted vault with clear checklists.',
+              body: systemHealth?.storage_security?.encryption_at_rest_active
+                ? 'Store deeds, RTC/Khata extracts, certificates, or bills in an AES-256-GCM encrypted vault with clear checklists.'
+                : 'Store deeds, RTC/Khata extracts, certificates, or bills in a private permission-gated vault (AES-256-GCM encryption activates when DOCUMENT_ENCRYPTION_KEY is configured).',
             },
             {
               icon: UserCheck,
@@ -346,6 +348,14 @@ export const LandingPage: React.FC = () => {
                 <span>
                   <strong>No Aadhaar requirement & no public file URLs:</strong> Every uploaded file is served only
                   through authenticated, permission-checked streams with full audit logging.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-tealMuted" />
+                <span>
+                  <strong>Configured storage protection:</strong>{' '}
+                  {systemHealth?.storage_security?.security_mode_label ||
+                    'Private permission-gated document storage (AES-256-GCM encryption at rest requires DOCUMENT_ENCRYPTION_KEY).'}
                 </span>
               </li>
             </ul>

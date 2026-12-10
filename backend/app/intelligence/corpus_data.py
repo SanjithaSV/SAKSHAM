@@ -159,7 +159,7 @@ CURATED_LEGAL_SOURCES = [
     },
     {
         "source_code": "SC_STRIDHAN_PRECEDENTS",
-        "title": "Pratibha Rani v. Suraj Kumar (1985) 2 SCC 370 & Maya Gopinathan v. Anoop S.B. (2024 INSC 343)",
+        "title": "Pratibha Rani v. Suraj Kumar (1985) 2 SCC 370 & Maya Gopinathan v. Anoop S.B. (2024 INSC 334)",
         "source_type": "SUPREME_COURT_JUDGMENT",
         "authority_tier": "PRIMARY_AUTHORITATIVE",
         "jurisdiction": "Supreme Court of India",
@@ -433,7 +433,7 @@ CURATED_LEGAL_PROVISIONS = [
     {
         "source_code": "SC_STRIDHAN_PRECEDENTS",
         "domain_category": "stridhan_property",
-        "section_or_citation": "Section 14 HSA; PWDVA Sec 19(8); Pratibha Rani (1985) 2 SCC 370 & Maya Gopinathan (2024 INSC 343)",
+        "section_or_citation": "Section 14 HSA; PWDVA Sec 19(8); Pratibha Rani (1985) 2 SCC 370 & Maya Gopinathan (2024 INSC 334)",
         "heading": "Stridhan: Woman's Exclusive Ownership of Gold, Gifts & Assets",
         "plain_language_explanation": (
             "All gifts, jewellery, cash, household items, or property gifted to a woman before marriage, at the time of "
@@ -444,7 +444,7 @@ CURATED_LEGAL_PROVISIONS = [
             "of the Domestic Violence Act and pursue criminal/civil recovery."
         ),
         "legal_text_or_principle": (
-            "Pratibha Rani v. Suraj Kumar (1985) 2 SCC 370 & Maya Gopinathan v. Anoop S.B. (2024 INSC 343): A woman has "
+            "Pratibha Rani v. Suraj Kumar (1985) 2 SCC 370 & Maya Gopinathan v. Anoop S.B. (2024 INSC 334): A woman has "
             "absolute title and control over her Stridhan; marriage creates no joint partnership in Stridhan; husband has "
             "no right to alienate or pledge it even in financial distress without returning/compensating its value. "
             "PWDVA 2005 Sec 19(8): Magistrate may direct respondent to return possession of woman's Stridhan or valuable security."

@@ -132,6 +132,7 @@ export const LawyerConsultationsPage: React.FC = () => {
 export const LawyerEvidenceRepositoryPage: React.FC = () => {
   const [docs, setDocs] = useState<any[]>([]);
   const [q, setQ] = useState('');
+  const [error, setError] = useState('');
 
   const load = () => {
     const qs = q.trim() ? `?q=${encodeURIComponent(q.trim())}` : '';
@@ -169,6 +170,12 @@ export const LawyerEvidenceRepositoryPage: React.FC = () => {
         </button>
       </div>
 
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800">
+          {error}
+        </div>
+      )}
+
       {docs.length === 0 ? (
         <div className="saksham-card p-8 text-center text-sm text-charcoal-muted">
           <FolderLock className="h-7 w-7 text-tealMuted mx-auto mb-2" />
@@ -186,7 +193,11 @@ export const LawyerEvidenceRepositoryPage: React.FC = () => {
                   <h2 className="text-sm font-extrabold text-indigoDeep mt-1">{d.original_filename}</h2>
                 </div>
                 <button
-                  onClick={() => downloadPrivateDocument(d.id, d.original_filename)}
+                  onClick={() =>
+                    downloadPrivateDocument(d.id, d.original_filename).catch((err: any) =>
+                      setError(err.message || 'Unable to download document.')
+                    )
+                  }
                   className="saksham-btn-teal py-1.5 px-3 text-xs"
                 >
                   <Download className="h-3.5 w-3.5" /> Download

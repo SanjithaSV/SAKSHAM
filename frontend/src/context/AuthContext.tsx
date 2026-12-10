@@ -40,11 +40,26 @@ export interface UserBundle {
   } | null;
 }
 
+export interface StorageSecurityInfo {
+  storage_backend: string;
+  encryption_at_rest_active: boolean;
+  extracted_text_encrypted: boolean;
+  key_status: string;
+  security_mode_code: string;
+  security_mode_label: string;
+}
+
 export interface SystemHealth {
   status: string;
   ai_provider: string;
   ai_is_demo_mode: boolean;
   initial_jurisdiction: string;
+  embedding_space?: {
+    provider: string;
+    model: string;
+    dimensions: number;
+  };
+  storage_security?: StorageSecurityInfo;
 }
 
 interface AuthContextValue {

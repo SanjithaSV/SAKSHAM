@@ -17,9 +17,11 @@ class Settings(BaseSettings):
     database_url: str = f"sqlite:///{(BASE_DIR / 'saksham.db').as_posix()}"
     enable_pgvector: bool = False
 
-    # Secure Document Storage
+    # Secure Document Storage & Encryption at Rest (AES-256-GCM)
     storage_backend: str = "local"
     local_storage_path: str = str((BASE_DIR.parent / "storage" / "documents").resolve())
+    document_encryption_key: str = ""
+    document_encryption_key_id: str = "k1"
     s3_endpoint_url: str = ""
     s3_bucket_name: str = "saksham-private-documents"
     s3_access_key_id: str = ""
@@ -40,6 +42,7 @@ class Settings(BaseSettings):
     compatible_llm_base_url: str = "http://localhost:11434/v1"
     compatible_llm_api_key: str = ""
     compatible_llm_model: str = "llama3.1:8b"
+    compatible_embedding_model: str = ""
 
     # Legal NLP Adapters
     legal_nlp_provider: str = "heuristic"  # heuristic | opennyai | inlegalbert

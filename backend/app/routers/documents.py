@@ -2,9 +2,15 @@ from typing import Optional
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
 from sqlalchemy.orm import Session
 
+from app.crypto import (
+    StorageEncryptionError,
+    decrypt_sensitive_text,
+    is_encrypted_text,
+)
 from app.database import get_db
 from app.intelligence.evidence_pipeline import (
     DOCUMENT_CATEGORIES,
+    classify_document_text_detailed,
     run_document_intelligence_pipeline,
     validate_uploaded_file,
 )
@@ -15,13 +21,29 @@ from app.security import (
     verify_case_access,
     verify_document_access,
 )
-from app.storage import get_storage_adapter
+from app.storage import LocalPrivateStorageAdapter, get_storage_adapter
 
 router = APIRouter(prefix="/documents", tags=["Secure Document & Evidence Vault"])
 
 
 def serialize_document(doc: Document, shared_lawyer_ids: Optional[list] = None) -> dict:
     meta = doc.doc_metadata
+    decrypted_text, text_enc_status = decrypt_sensitive_text(doc.extracted_text, doc.id, strict=False)
+    storage = get_storage_adapter()
+    file_encrypted = (
+        storage.is_stored_encrypted(doc.storage_key)
+        if isinstance(storage, LocalPrivateStorageAdapter)
+        else True
+    )
+
+    cls_info = classify_document_text_detailed(
+        doc.original_filename,
+        decrypted_text or "",
+        doc.category,
+    )
+    summary_text = meta.extraction_summary if meta else None
+    is_ambiguous = cls_info["is_ambiguous"] or bool(summary_text and "AMBIGUOUS:" in summary_text)
+
     return {
         "id": doc.id,
         "owner_user_id": doc.owner_user_id,
@@ -34,7 +56,12 @@ def serialize_document(doc: Document, shared_lawyer_ids: Optional[list] = None) 
         "description": doc.description,
         "processing_status": doc.processing_status,
         "extraction_notice": doc.extraction_notice,
-        "extracted_text_preview": (doc.extracted_text or "")[:1800] if doc.extracted_text else None,
+        "extracted_text_preview": decrypted_text[:1800] if decrypted_text else None,
+        "encryption_at_rest": {
+            "file_encrypted": file_encrypted,
+            "extracted_text_encrypted": is_encrypted_text(doc.extracted_text),
+            "decryption_status": text_enc_status,
+        },
         "is_demo": doc.is_demo,
         "uploaded_at": doc.uploaded_at.isoformat() if doc.uploaded_at else None,
         "shared_with_lawyer_ids": shared_lawyer_ids if shared_lawyer_ids is not None else [],
@@ -42,6 +69,10 @@ def serialize_document(doc: Document, shared_lawyer_ids: Optional[list] = None) 
             "page_count": meta.page_count,
             "inferred_document_type": meta.inferred_document_type,
             "classification_confidence": meta.classification_confidence,
+            "is_ambiguous_classification": is_ambiguous,
+            "ambiguous_candidates": cls_info["ambiguous_candidates"],
+            "supporting_indicators": cls_info["supporting_indicators"],
+            "candidate_scores": cls_info["candidate_scores"],
             "detected_dates": meta.detected_dates_json or [],
             "detected_references": meta.detected_references_json or [],
             "detected_parties": meta.detected_parties_json or [],
@@ -92,7 +123,22 @@ async def upload_document(
         verify_case_access(db, user, target_case)
 
     storage = get_storage_adapter()
-    storage_key, sha256_hash = storage.save_bytes(raw_bytes, file.filename or "document.pdf")
+    try:
+        storage_key, sha256_hash = storage.save_bytes(raw_bytes, file.filename or "document.pdf")
+    except StorageEncryptionError as exc:
+        record_audit_event(
+            db,
+            actor=user,
+            action="DOCUMENT_UPLOAD_BLOCKED_ENCRYPTION_KEY_ERROR",
+            resource_type="Document",
+            case_id=target_case.id if target_case else None,
+            outcome="ERROR",
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Secure document storage is unavailable: {str(exc)}",
+        )
 
     doc = Document(
         owner_user_id=user.id,
@@ -113,7 +159,7 @@ async def upload_document(
     record_audit_event(
         db,
         actor=user,
-        action="DOCUMENT_UPLOADED_AND_PROCESSED",
+        action="DOCUMENT_UPLOADED_AND_ENCRYPTED",
         resource_type="Document",
         resource_id=doc.id,
         case_id=doc.case_id,
@@ -164,15 +210,17 @@ def list_accessible_documents(
     docs = docs_q.order_by(Document.uploaded_at.desc()).all()
     if q and q.strip():
         needle = q.strip().lower()
-        docs = [
-            d
-            for d in docs
-            if needle in d.original_filename.lower()
-            or needle in (d.description or "").lower()
-            or needle in (d.extracted_text or "").lower()
-        ]
+        filtered = []
+        for d in docs:
+            dec_text, _ = decrypt_sensitive_text(d.extracted_text, d.id, strict=False)
+            if (
+                needle in d.original_filename.lower()
+                or needle in (d.description or "").lower()
+                or needle in (dec_text or "").lower()
+            ):
+                filtered.append(d)
+        docs = filtered
 
-    # Map active lawyer permissions per document
     doc_ids = [d.id for d in docs]
     perm_map: dict[str, list[str]] = {did: [] for did in doc_ids}
     if doc_ids:
@@ -221,7 +269,7 @@ def download_document(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """Authenticated, permission-checked private file stream (never exposed via public static URLs)."""
+    """Authenticated, permission-checked, AES-256-GCM decrypted private file stream."""
     doc = db.query(Document).filter(Document.id == document_id).first()
     if not doc:
         raise HTTPException(status_code=404, detail="Document not found.")
@@ -232,6 +280,21 @@ def download_document(
         raw_bytes = storage.read_bytes(doc.storage_key)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Document binary not found in private storage.")
+    except StorageEncryptionError as exc:
+        record_audit_event(
+            db,
+            actor=user,
+            action="DOCUMENT_DECRYPTION_FAILED",
+            resource_type="Document",
+            resource_id=doc.id,
+            case_id=doc.case_id,
+            outcome="ERROR",
+        )
+        db.commit()
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Unable to decrypt stored document safely: {str(exc)}",
+        )
 
     record_audit_event(
         db,
@@ -272,6 +335,11 @@ def link_document_to_case(
         run_document_intelligence_pipeline(db, doc, raw_bytes)
     except FileNotFoundError:
         db.commit()
+    except StorageEncryptionError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Unable to decrypt document for case intelligence linking: {str(exc)}",
+        )
 
     record_audit_event(
         db,

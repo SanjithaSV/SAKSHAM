@@ -331,7 +331,11 @@ export const ClientCasesPage: React.FC = () => {
                             )}
                             <button
                               type="button"
-                              onClick={() => downloadPrivateDocument(doc.id, doc.original_filename)}
+                              onClick={() =>
+                                downloadPrivateDocument(doc.id, doc.original_filename).catch((err: any) =>
+                                  setError(err.message || 'Unable to download document.')
+                                )
+                              }
                               className="saksham-btn-secondary py-1.5 px-2.5 text-xs"
                               title="Download file"
                             >
