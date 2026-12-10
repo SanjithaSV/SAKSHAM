@@ -1,0 +1,31 @@
+# Python & Backend
+__pycache__/
+.pytest_cache/
+backend/.pytest_cache/
+*.py[cod]
+*$py.class
+backend/.venv/
+.venv/
+*.db
+*.sqlite3
+storage/documents/*
+!storage/documents/.gitkeep
+
+# Environment variables
+.env
+.env.local
+backend/.env
+frontend/.env
+
+# Frontend / Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+.vite/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

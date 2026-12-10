@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #FAF8F5;
+    color: #1F242D;
+    scroll-behavior: smooth;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #28726E;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .saksham-card {
+    @apply bg-surfaceWarm rounded-xl border border-indigoDeep-100/80 shadow-card;
+  }
+
+  .saksham-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigoDeep px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigoDeep-600 disabled:opacity-50;
+  }
+
+  .saksham-btn-teal {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-tealMuted px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-tealMuted-700 disabled:opacity-50;
+  }
+
+  .saksham-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-indigoDeep-100 bg-white px-4 py-2.5 text-sm font-semibold text-indigoDeep transition-colors hover:bg-indigoDeep-50 disabled:opacity-50;
+  }
+
+  .saksham-input {
+    @apply w-full rounded-lg border border-indigoDeep-100 bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted/70 focus:border-tealMuted focus:ring-1 focus:ring-tealMuted;
+  }
+
+  .saksham-label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-charcoal-muted mb-1.5;
+  }
+}
