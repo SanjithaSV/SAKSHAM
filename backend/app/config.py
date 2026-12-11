@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     # Database (PostgreSQL + pgvector in prod; SQLite local fallback in dev)
     database_url: str = f"sqlite:///{(BASE_DIR / 'saksham.db').as_posix()}"
     enable_pgvector: bool = False
+    pgvector_dimensions: int = 0  # 0 = derive from active EmbeddingDescriptor in Phase 2B.1
+    auto_create_schema_on_startup: bool = True  # Set False in PostgreSQL/prod so Alembic governs all DDL
 
     # Secure Document Storage & Encryption at Rest (AES-256-GCM)
     storage_backend: str = "local"

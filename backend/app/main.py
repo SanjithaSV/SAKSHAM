@@ -21,7 +21,8 @@ from app.storage import describe_storage_security_mode
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    if settings.auto_create_schema_on_startup and settings.database_url.startswith("sqlite"):
+        Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         ingest_curated_legal_knowledge(db)

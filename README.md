@@ -22,7 +22,8 @@ e:\SAKHSAM\
 │   ├── ARCHITECTURE.md                   # 3-layer architecture, 24-entity schema, RAG & consent design
 │   ├── API_DOCUMENTATION.md              # Full REST API reference & RBAC rules
 │   ├── PHASE_2A_AUDIT_REPORT.md          # Phase 2A technical, security & legal-knowledge audit
-│   └── PHASE_2A_1_CORRECTION_REPORT.md   # Phase 2A.1 defect correction & stabilisation report
+│   ├── PHASE_2A_1_CORRECTION_REPORT.md   # Phase 2A.1 defect correction & stabilisation report
+│   └── PHASE_2B_0_PREPARATION_REPORT.md  # Phase 2B.0 migration architecture, source registry & 54-query eval
 ├── storage\
 │   └── documents\                        # Private non-public local object storage directory (dev default)
 ├── backend\
@@ -48,7 +49,11 @@ e:\SAKHSAM\
 │   │   ├── main.py                       # FastAPI application entrypoint & lifespan initialization
 │   │   ├── intelligence\
 │   │   │   ├── corpus_data.py            # Curated statutes, Supreme Court holdings & Legal Aid directory (10 domains)
-│   │   │   ├── providers.py              # Modular LLM/Embedding providers + OpenNyAI/InLegalBERT NLP adapters
+│   │   │   ├── governance.py             # Phase 2B.0 legal-source registry schema, 6-domain map & verification rules
+│   │   │   ├── source_inventory.py       # Phase 2B.0 28-source atomic inventory & Karnataka/Central gap catalogue
+│   │   │   ├── eval_dataset.json         # Phase 2B.0 54-query labelled retrieval & abstention benchmark dataset
+│   │   │   ├── retrieval_eval.py         # Repeatable Recall@k, MRR, Precision@k & abstention evaluation runner
+│   │   │   ├── providers.py              # Modular LLM/Embedding providers + heuristic legal regex NER
 │   │   │   ├── rag.py                    # Ingestion chunker + Hybrid semantic & statutory-section RAG engine
 │   │   │   ├── intake_and_dual.py        # Progressive Guided Intake + Dual Explanation + Lawyer Drafting Studio
 │   │   │   └── evidence_pipeline.py      # PDF/Text extraction, classification, entity NER & missing-info detector
@@ -62,7 +67,8 @@ e:\SAKHSAM\
 │       ├── conftest.py                   # Isolated temp SQLite DB + dynamic ephemeral AES-256-GCM key fixture
 │       ├── test_saksham_api.py           # End-to-end API, RAG, PDF extraction & consent-isolation tests
 │       ├── test_phase2a_audit_suite.py   # Phase 2A Alembic, security IDOR/leak, 6-doc & persistence tests
-│       └── test_phase2a_1_corrections.py # Phase 2A.1 encryption, key error, embedding space & RAG regressions
+│       ├── test_phase2a_1_corrections.py # Phase 2A.1 encryption, key error, embedding space & RAG regressions
+│       └── test_phase2b_0_preparation.py # Phase 2B.0 explicit Alembic DDL, source governance & 54-query eval tests
 └── frontend\
     ├── index.html
     ├── package.json
@@ -173,11 +179,13 @@ On startup, SAKSHAM seeds clearly badged `[DEMO]` profiles (never fabricating re
 2. **In-Python Vector Similarity**: In SQLite mode, `legal_document_chunks.embedding_vector` is stored as a JSON float array accompanied by provider metadata (`embedding_provider`, `embedding_model`, `embedding_dimensions`), and cosine similarity is evaluated in Python across the curated corpus rather than via SQL ANN indexes.
 3. **Full-Text Search over Encrypted Extracts**: Because `documents.extracted_text` is encrypted at rest with AES-256-GCM, `?q=` document search decrypts only the authenticated user's authorised documents in memory rather than using an unencrypted SQL `FTS5` index.
 
-### Planned PostgreSQL + `pgvector` Migration Roadmap
-The SQLAlchemy 2.0 dependency (`psycopg[binary]==3.2.4` and `pgvector==0.3.6`) is installed in `backend/requirements.txt`, and `alembic/versions/0001_initial_saksham_schema.py` contains conditional PostgreSQL DDL (`CREATE EXTENSION IF NOT EXISTS vector` and `embedding_pgvector vector(1536)`). **Note:** SQL-level `pgvector` similarity queries (`<=>` cosine distance operator and HNSW/IVFFlat indexing) are **not yet active** in `rag.py` and will be enabled in Phase 2B once tested against a live PostgreSQL + `pgvector` instance:
-1. Provision PostgreSQL 15+ with the `pgvector` extension installed.
-2. Configure `.env` with `DATABASE_URL=postgresql+psycopg://saksham_user:strong_password@localhost:5432/saksham_db` and `ENABLE_PGVECTOR=true`.
-3. Replace `Base.metadata.create_all` inside Alembic revisions with explicit table-level Alembic `op.create_table` migrations, align `embedding_pgvector` column dimensionality with the active `EmbeddingDescriptor`, and add an HNSW cosine index (`vector_cosine_ops`) before switching `hybrid_retrieve_provisions` to SQL vector operators.
+### Planned PostgreSQL + `pgvector` Migration Roadmap (Prepared in Phase 2B.0 — Pending Live PostgreSQL Validation)
+In Phase 2B.0, `alembic/versions/0001_initial_saksham_schema.py` was upgraded from `Base.metadata.create_all` to **100% explicit, reversible `op.create_table` / `op.drop_table` DDL** across all 24 baseline entities (with zero schema drift verified via `compare_metadata`, and offline PostgreSQL SQL emission verified via `alembic upgrade head --sql`).
+
+**Important Honesty Note:** Docker and PostgreSQL are not installed on the current Windows development host, so **live PostgreSQL execution and SQL-level `pgvector` similarity retrieval (`<=>` operator and HNSW indexing) have NOT been executed or claimed**. When Docker Desktop (`pgvector/pgvector:pg16`) is provisioned in Phase 2B.1:
+1. Configure `.env` with `DATABASE_URL=postgresql+psycopg://saksham_user:strong_password@localhost:5432/saksham_db`, `AUTO_CREATE_SCHEMA_ON_STARTUP=false`, and `ENABLE_PGVECTOR=true`.
+2. Apply baseline `0001_initial_saksham` + staged governance/pgvector migrations (`0002_legal_source_governance`, `0003_pgvector_configurable_index` aligning `vector(N)` with active `EmbeddingDescriptor.dimensions` and creating a partial HNSW `vector_cosine_ops` index).
+3. Run the repeatable 54-query retrieval benchmark (`python -m app.intelligence.retrieval_eval`) before and after enabling SQL `pgvector` retrieval to verify parity and improvement.
 
 ---
 
