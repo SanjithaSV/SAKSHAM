@@ -8,6 +8,11 @@
     background-color: #FAF8F5;
     color: #1F242D;
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    line-height: 1.55;
   }
 
   *:focus-visible {
@@ -18,26 +23,38 @@
 
 @layer components {
   .saksham-card {
-    @apply bg-surfaceWarm rounded-xl border border-indigoDeep-100/80 shadow-card;
+    @apply bg-surfaceWarm rounded-xl border border-indigoDeep-100/90 shadow-card;
   }
 
   .saksham-btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigoDeep px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigoDeep-600 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-indigoDeep px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigoDeep-600 focus-visible:ring-2 focus-visible:ring-tealMuted disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .saksham-btn-teal {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-tealMuted px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-tealMuted-700 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-tealMuted px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-tealMuted-700 focus-visible:ring-2 focus-visible:ring-indigoDeep disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .saksham-btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-indigoDeep-100 bg-white px-4 py-2.5 text-sm font-semibold text-indigoDeep transition-colors hover:bg-indigoDeep-50 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-indigoDeep-100 bg-white px-4 py-2.5 text-sm font-semibold text-indigoDeep transition-colors hover:bg-indigoDeep-50 hover:border-indigoDeep-100 disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
   .saksham-input {
-    @apply w-full rounded-lg border border-indigoDeep-100 bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted/70 focus:border-tealMuted focus:ring-1 focus:ring-tealMuted;
+    @apply w-full min-h-[42px] rounded-lg border border-indigoDeep-100 bg-white px-3.5 py-2.5 text-sm text-charcoal placeholder:text-charcoal-muted/75 transition-colors focus:border-tealMuted focus:outline-none focus:ring-2 focus:ring-tealMuted/20;
   }
 
   .saksham-label {
-    @apply block text-xs font-semibold uppercase tracking-wide text-charcoal-muted mb-1.5;
+    @apply block text-xs font-semibold tracking-wide text-indigoDeep/85 mb-1.5;
+  }
+
+  .saksham-eyebrow {
+    @apply text-xs font-bold uppercase tracking-wider text-tealMuted-700;
+  }
+
+  .saksham-page-title {
+    @apply mt-1 text-2xl sm:text-[1.7rem] font-extrabold tracking-tight text-indigoDeep leading-tight;
+  }
+
+  .saksham-page-subtitle {
+    @apply mt-1.5 text-sm sm:text-[15px] text-charcoal-muted leading-relaxed max-w-3xl;
   }
 }

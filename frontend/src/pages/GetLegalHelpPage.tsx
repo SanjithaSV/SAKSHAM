@@ -222,38 +222,36 @@ export const GetLegalHelpPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-6xl py-4 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
-            Guided Conversational Intake
-          </span>
-          <h1 className="text-2xl font-extrabold text-indigoDeep">Get Legal Help — Step by Step</h1>
-          <p className="text-sm text-charcoal-muted">
+          <span className="saksham-eyebrow">Guided Conversational Intake</span>
+          <h1 className="saksham-page-title">Get Legal Help — Step by Step</h1>
+          <p className="saksham-page-subtitle">
             Describe what is happening in everyday words. SAKSHAM asks only relevant questions one at a time and clearly
             separates facts from preliminary legal guidance.
           </p>
         </div>
         {started && (
-          <button onClick={handleReset} className="saksham-btn-secondary text-xs shrink-0">
-            <RotateCcw className="h-3.5 w-3.5" /> Start Fresh Intake
+          <button onClick={handleReset} className="saksham-btn-secondary text-xs sm:text-sm shrink-0">
+            <RotateCcw className="h-4 w-4" /> Start Fresh Intake
           </button>
         )}
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-800 flex items-center gap-2">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800 flex items-center gap-2.5">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
 
       {!started ? (
-        <div className="saksham-card p-6 sm:p-8 space-y-6">
+        <div className="saksham-card p-6 sm:p-8 space-y-7">
           <div>
-            <div className="text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-charcoal-muted mb-2.5">
               Try a Realistic Situation Example (or write your own below)
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {EXAMPLE_PROMPTS.map((ex) => (
                 <button
                   key={ex.label}
@@ -262,26 +260,26 @@ export const GetLegalHelpPage: React.FC = () => {
                     setNarrative(ex.text);
                     setSelectedCategory(ex.category);
                   }}
-                  className="rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3 text-left hover:border-tealMuted hover:bg-white transition-all"
+                  className="rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3.5 text-left hover:border-tealMuted hover:bg-white transition-colors"
                 >
-                  <div className="text-xs font-bold text-indigoDeep">{ex.label}</div>
-                  <p className="mt-1 text-xs text-charcoal-muted line-clamp-2">"{ex.text}"</p>
+                  <div className="text-sm font-bold text-indigoDeep">{ex.label}</div>
+                  <p className="mt-1 text-xs sm:text-[13px] text-charcoal-muted leading-relaxed line-clamp-2">"{ex.text}"</p>
                 </button>
               ))}
             </div>
           </div>
 
-          <form onSubmit={handleStart} className="space-y-5">
+          <form onSubmit={handleStart} className="space-y-6 pt-5 border-t border-indigoDeep-100/80">
             <div>
               <label className="saksham-label">Optional Broad Category (Leave blank if unsure)</label>
-              <div className="flex flex-wrap gap-2 mt-1">
+              <div className="flex flex-wrap gap-2 mt-1.5">
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('')}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold border ${
+                  className={`rounded-lg px-3.5 py-2 text-xs sm:text-[13px] font-semibold border transition-colors ${
                     selectedCategory === ''
                       ? 'bg-indigoDeep text-white border-indigoDeep'
-                      : 'bg-white text-charcoal-muted border-indigoDeep-100'
+                      : 'bg-white text-charcoal-muted border-indigoDeep-100 hover:bg-indigoDeep-50'
                   }`}
                 >
                   Not sure — help me identify
@@ -291,7 +289,7 @@ export const GetLegalHelpPage: React.FC = () => {
                     type="button"
                     key={id}
                     onClick={() => setSelectedCategory(id)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold border ${
+                    className={`rounded-lg px-3.5 py-2 text-xs sm:text-[13px] font-semibold border transition-colors ${
                       selectedCategory === id
                         ? 'bg-tealMuted text-white border-tealMuted'
                         : 'bg-white text-charcoal-muted border-indigoDeep-100 hover:bg-indigoDeep-50'
@@ -304,7 +302,9 @@ export const GetLegalHelpPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="saksham-label">Describe Your Situation in Simple Words</label>
+              <label className="saksham-label">
+                Describe Your Situation in Simple Words <span className="text-red-600">*</span>
+              </label>
               <textarea
                 rows={4}
                 required
@@ -315,12 +315,12 @@ export const GetLegalHelpPage: React.FC = () => {
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-xs text-charcoal-muted">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1">
+              <p className="text-xs sm:text-[13px] text-charcoal-muted max-w-xl leading-relaxed">
                 No sign-up needed to explore guidance. Sign-in is requested only if you decide to upload private
                 documents or save your case.
               </p>
-              <button type="submit" disabled={loading} className="saksham-btn-primary px-6 py-3">
+              <button type="submit" disabled={loading} className="saksham-btn-primary px-6 py-3 shrink-0">
                 <Sparkles className="h-4 w-4" />
                 <span>{loading ? 'Analysing...' : 'Continue Step-by-Step'}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -366,31 +366,37 @@ export const GetLegalHelpPage: React.FC = () => {
                 <h2 className="text-base sm:text-lg font-extrabold text-indigoDeep leading-snug">
                   {evaluation.next_question.question}
                 </h2>
-                <p className="text-xs text-charcoal-muted bg-canvasWarm rounded-lg p-2.5 border border-indigoDeep-100/60">
-                  <strong>Why we ask:</strong> {evaluation.next_question.why_we_ask}
+                <p className="text-[13px] text-charcoal-muted bg-canvasWarm rounded-lg p-3 border border-indigoDeep-100/70 leading-relaxed">
+                  <strong className="text-indigoDeep">Why we ask:</strong> {evaluation.next_question.why_we_ask}
                 </p>
 
-                <div className="space-y-2">
+                <div className="space-y-2.5">
                   {(evaluation.next_question.options || []).map((opt: string) => (
                     <button
                       key={opt}
                       type="button"
                       disabled={loading}
                       onClick={() => handleAnswerQuestion(evaluation.next_question.key, opt)}
-                      className="w-full rounded-xl border border-indigoDeep-100 bg-white px-4 py-2.5 text-left text-sm font-semibold text-indigoDeep hover:border-tealMuted hover:bg-tealMuted-50/50 transition-colors"
+                      className="w-full rounded-xl border border-indigoDeep-100 bg-white px-4 py-3 text-left text-sm font-semibold text-indigoDeep hover:border-tealMuted hover:bg-tealMuted-50/50 transition-colors"
                     >
                       {opt}
                     </button>
                   ))}
                 </div>
 
-                <div className="pt-2 border-t border-indigoDeep-100/60">
+                <div className="pt-3 border-t border-indigoDeep-100/70">
                   <label className="saksham-label">Or answer in your own words</label>
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={customAnswer}
                       onChange={(e) => setCustomAnswer(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && customAnswer.trim() && !loading) {
+                          e.preventDefault();
+                          handleAnswerQuestion(evaluation.next_question.key, customAnswer);
+                        }
+                      }}
                       placeholder="Type your specific answer..."
                       className="saksham-input"
                     />
@@ -508,66 +514,66 @@ export const GetLegalHelpPage: React.FC = () => {
               </div>
 
               {/* 1. Facts Provided by User */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <EpistemicBadge sourceType="USER_STATED" />
                 <div className="space-y-2">
                   {(evaluation?.epistemic_summary?.user_stated_facts || []).map((f: any, idx: number) => (
-                    <div key={idx} className="rounded-lg bg-indigoDeep-50/60 p-3 text-xs">
-                      <div className="font-bold text-indigoDeep">{f.label}</div>
-                      <div className="mt-0.5 text-charcoal">{f.value}</div>
+                    <div key={idx} className="rounded-lg bg-indigoDeep-50/60 p-3.5 text-sm">
+                      <div className="text-xs font-bold text-indigoDeep">{f.label}</div>
+                      <div className="mt-1 text-charcoal leading-relaxed">{f.value}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* 2. Facts Extracted from Uploaded Documents */}
-              <div className="space-y-2">
+              <div className="space-y-2.5 pt-3 border-t border-indigoDeep-100/70">
                 <EpistemicBadge sourceType="DOCUMENT_EXTRACTED" />
                 {evaluation?.epistemic_summary?.document_extracted_facts?.length > 0 ? (
                   <div className="space-y-2">
                     {evaluation.epistemic_summary.document_extracted_facts.map((f: any, idx: number) => (
-                      <div key={idx} className="rounded-lg bg-tealMuted-50/70 p-3 text-xs">
-                        <div className="font-bold text-tealMuted-700">{f.label}</div>
-                        <div className="mt-0.5 text-charcoal">{f.value}</div>
+                      <div key={idx} className="rounded-lg bg-tealMuted-50/70 p-3.5 text-sm">
+                        <div className="text-xs font-bold text-tealMuted-700">{f.label}</div>
+                        <div className="mt-1 text-charcoal leading-relaxed">{f.value}</div>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-charcoal-muted italic">
+                  <p className="text-sm text-charcoal-muted italic">
                     No private documents attached yet during this session.
                   </p>
                 )}
               </div>
 
               {/* 3. Information Not Yet Established */}
-              <div className="space-y-2">
+              <div className="space-y-2.5 pt-3 border-t border-indigoDeep-100/70">
                 <EpistemicBadge sourceType="UNESTABLISHED" />
                 <div className="space-y-2">
                   {(evaluation?.epistemic_summary?.unestablished_information || []).map((u: any, idx: number) => (
-                    <div key={idx} className="rounded-lg border border-goldWarm-100 bg-goldWarm-50/60 p-3 text-xs">
-                      <div className="font-bold text-goldWarm-600">{u.label}</div>
-                      <div className="mt-0.5 text-charcoal">{u.detail}</div>
+                    <div key={idx} className="rounded-lg border border-goldWarm-100 bg-goldWarm-50/60 p-3.5 text-sm">
+                      <div className="text-xs font-bold text-goldWarm-600">{u.label}</div>
+                      <div className="mt-1 text-charcoal leading-relaxed">{u.detail}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               {/* 4. Preliminary AI-Generated Legal Interpretations */}
-              <div className="space-y-2.5">
+              <div className="space-y-3 pt-3 border-t border-indigoDeep-100/70">
                 <EpistemicBadge sourceType="PRELIMINARY_AI_INTERPRETATION" />
                 {(evaluation?.epistemic_summary?.preliminary_ai_interpretations || []).map((interp: any, idx: number) => (
-                  <div key={idx} className="rounded-xl border border-lavenderSoft-300 bg-lavenderSoft-100 p-4 space-y-2 text-xs">
-                    <div className="font-extrabold text-indigoDeep text-sm">{interp.heading}</div>
-                    <div className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-bold text-tealMuted-700 border border-indigoDeep-100">
-                      <BookOpen className="h-3 w-3" /> Source: {interp.citation}
+                  <div key={idx} className="rounded-xl border border-lavenderSoft-300 bg-lavenderSoft-100 p-4 space-y-2.5 text-sm">
+                    <div className="font-extrabold text-indigoDeep text-base">{interp.heading}</div>
+                    <div className="inline-flex items-center gap-1.5 rounded bg-white px-2.5 py-1 text-xs font-bold text-tealMuted-700 border border-indigoDeep-100">
+                      <BookOpen className="h-3.5 w-3.5 shrink-0" /> Source: {interp.citation}
                     </div>
                     <p className="text-charcoal leading-relaxed">{interp.plain_explanation}</p>
                     {interp.karnataka_note && (
-                      <p className="text-indigoDeep-700 bg-white/80 rounded-lg p-2.5 border border-indigoDeep-100/60">
+                      <p className="text-[13px] text-indigoDeep-700 bg-white/85 rounded-lg p-3 border border-indigoDeep-100/70 leading-relaxed">
                         <strong>Karnataka Context:</strong> {interp.karnataka_note}
                       </p>
                     )}
-                    <p className="text-[11px] text-charcoal-muted italic">
+                    <p className="text-xs text-charcoal-muted italic leading-relaxed">
                       <strong>Qualification:</strong> {interp.caution}
                     </p>
                   </div>

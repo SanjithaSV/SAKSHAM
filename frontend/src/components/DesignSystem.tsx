@@ -82,37 +82,37 @@ export const EpistemicBadge: React.FC<{ sourceType: string }> = ({ sourceType })
   switch (sourceType) {
     case 'USER_STATED':
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-indigoDeep-50 px-2 py-0.5 text-[11px] font-semibold text-indigoDeep">
-          <FileText className="h-3 w-3" /> Shared by Client
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-indigoDeep-50 px-2.5 py-1 text-xs font-semibold text-indigoDeep">
+          <FileText className="h-3.5 w-3.5 shrink-0" /> Shared by Client
         </span>
       );
     case 'DOCUMENT_EXTRACTED':
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-tealMuted-50 px-2 py-0.5 text-[11px] font-semibold text-tealMuted-700">
-          <BookOpen className="h-3 w-3" /> Extracted from Document (Unverified)
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-tealMuted-50 px-2.5 py-1 text-xs font-semibold text-tealMuted-700">
+          <BookOpen className="h-3.5 w-3.5 shrink-0" /> Extracted from Document (Unverified)
         </span>
       );
     case 'UNESTABLISHED':
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-goldWarm-50 border border-goldWarm-100 px-2 py-0.5 text-[11px] font-semibold text-goldWarm-600">
-          <AlertTriangle className="h-3 w-3" /> Not Yet Established
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-goldWarm-50 border border-goldWarm-100 px-2.5 py-1 text-xs font-semibold text-goldWarm-600">
+          <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> Not Yet Established
         </span>
       );
     case 'PRELIMINARY_AI_INTERPRETATION':
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-lavenderSoft px-2 py-0.5 text-[11px] font-semibold text-indigoDeep-700">
-          <Sparkles className="h-3 w-3" /> Preliminary AI Guidance
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-lavenderSoft px-2.5 py-1 text-xs font-semibold text-indigoDeep-700">
+          <Sparkles className="h-3.5 w-3.5 shrink-0" /> Preliminary AI Guidance
         </span>
       );
     case 'LAWYER_NOTE':
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
-          <ShieldCheck className="h-3 w-3" /> Advocate Note
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+          <ShieldCheck className="h-3.5 w-3.5 shrink-0" /> Advocate Note
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-700">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">
           {sourceType}
         </span>
       );
@@ -126,20 +126,20 @@ export const VerificationBadge: React.FC<{
   return (
     <div className="inline-flex flex-wrap items-center gap-1.5">
       {isDemo && (
-        <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-amber-900">
+        <span className="inline-flex items-center gap-1 rounded-md bg-amber-100 border border-amber-300 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-900">
           [Demo Profile]
         </span>
       )}
       {status === 'VERIFIED' ? (
-        <span className="inline-flex items-center gap-1 rounded-md bg-tealMuted-50 border border-tealMuted-100 px-2 py-0.5 text-[11px] font-semibold text-tealMuted-700">
+        <span className="inline-flex items-center gap-1 rounded-md bg-tealMuted-50 border border-tealMuted-100 px-2.5 py-0.5 text-xs font-semibold text-tealMuted-700">
           <CheckCircle2 className="h-3.5 w-3.5" /> Bar Verified
         </span>
       ) : status === 'PENDING_VERIFICATION' ? (
-        <span className="inline-flex items-center gap-1 rounded-md bg-goldWarm-50 border border-goldWarm-100 px-2 py-0.5 text-[11px] font-semibold text-goldWarm-600">
+        <span className="inline-flex items-center gap-1 rounded-md bg-goldWarm-50 border border-goldWarm-100 px-2.5 py-0.5 text-xs font-semibold text-goldWarm-600">
           <Clock className="h-3.5 w-3.5" /> Pending Verification
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-charcoal-muted">
+        <span className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-charcoal-muted">
           Registered (Unverified)
         </span>
       )}
@@ -151,22 +151,22 @@ export const LegalSafetyBanner: React.FC<{ isDemoAi?: boolean; compact?: boolean
   isDemoAi = true,
   compact = false,
 }) => (
-  <div className="rounded-xl border border-indigoDeep-100 bg-lavenderSoft-100 px-4 py-3 text-xs text-charcoal">
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <div className="flex items-start gap-2.5">
-        <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigoDeep" />
+  <div className="rounded-xl border border-indigoDeep-100 bg-lavenderSoft-100 px-4 py-3.5 text-xs sm:text-[13px] text-charcoal leading-relaxed">
+    <div className="flex items-start gap-2.5">
+      <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-indigoDeep" />
+      <div className="space-y-1">
         <div>
           <span className="font-bold text-indigoDeep">Legal Safeguard: </span>
           <span>
             SAKSHAM provides general legal information and preliminary organisation grounded in Indian statutory
             sources. It does not replace an advocate or determine final inheritance shares without verified facts.
           </span>
-          {!compact && isDemoAi && (
-            <span className="ml-1 font-semibold text-tealMuted-700">
-              [AI Demonstration Mode active — strictly grounded in curated statutory corpus; zero unverified fabrication.]
-            </span>
-          )}
         </div>
+        {!compact && isDemoAi && (
+          <div className="font-semibold text-tealMuted-700">
+            [AI Demonstration Mode active — strictly grounded in curated statutory corpus; zero unverified fabrication.]
+          </div>
+        )}
       </div>
     </div>
   </div>
@@ -213,4 +213,14 @@ export const DOMAIN_LABELS: Record<string, string> = {
   financial_assets_nominations: 'Financial Assets & Nominations',
   property_disputes_remedies: 'Property Disputes & Remedies',
   free_legal_aid: 'Free Legal Aid (Sec 12(c))',
+};
+
+/** Formats backend enum codes (e.g. ACTIVE_LAWYER_ASSIGNED) into readable title case for display only. */
+export const formatStatusLabel = (raw?: string | null): string => {
+  if (!raw) return '';
+  return raw
+    .toLowerCase()
+    .split('_')
+    .map((word) => (word ? word[0].toUpperCase() + word.slice(1) : ''))
+    .join(' ');
 };

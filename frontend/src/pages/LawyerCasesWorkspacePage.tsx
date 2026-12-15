@@ -18,7 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { apiRequest, downloadPrivateDocument } from '../api/client';
-import { DOMAIN_LABELS, EpistemicBadge } from '../components/DesignSystem';
+import { DOMAIN_LABELS, EpistemicBadge, formatStatusLabel } from '../components/DesignSystem';
 
 type WorkspaceTab =
   | 'overview_facts'
@@ -27,13 +27,30 @@ type WorkspaceTab =
   | 'drafting'
   | 'comms_tasks';
 
+const VALID_TABS: WorkspaceTab[] = [
+  'overview_facts',
+  'timeline_evidence',
+  'research_issues',
+  'drafting',
+  'comms_tasks',
+];
+
 export const LawyerCasesWorkspacePage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedId = searchParams.get('caseId') || '';
+  const requestedTab = searchParams.get('tab') as WorkspaceTab | null;
 
   const [cases, setCases] = useState<any[]>([]);
   const [ws, setWs] = useState<any>(null);
-  const [tab, setTab] = useState<WorkspaceTab>('overview_facts');
+  const [tab, setTab] = useState<WorkspaceTab>(
+    requestedTab && VALID_TABS.includes(requestedTab) ? requestedTab : 'overview_facts'
+  );
+
+  useEffect(() => {
+    if (requestedTab && VALID_TABS.includes(requestedTab)) {
+      setTab(requestedTab);
+    }
+  }, [requestedTab]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -187,37 +204,41 @@ export const LawyerCasesWorkspacePage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
-            Professional Investigation & Case Management
-          </span>
-          <h1 className="text-2xl font-extrabold text-indigoDeep">Advocate Case Workspace</h1>
+          <span className="saksham-eyebrow">Professional Investigation & Case Management</span>
+          <h1 className="saksham-page-title">Advocate Case Workspace</h1>
         </div>
 
         {cases.length > 0 && (
-          <select
-            value={ws?.case?.id || ''}
-            onChange={(e) => setSearchParams({ caseId: e.target.value })}
-            className="saksham-input sm:w-96 font-bold"
-          >
-            {cases.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.case_number} — {c.title}
-              </option>
-            ))}
-          </select>
+          <div className="sm:w-96">
+            <label htmlFor="lawyer-case-selector" className="saksham-label">
+              Active Consented Matter
+            </label>
+            <select
+              id="lawyer-case-selector"
+              value={ws?.case?.id || ''}
+              onChange={(e) => setSearchParams({ caseId: e.target.value })}
+              className="saksham-input font-semibold"
+            >
+              {cases.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.case_number} — {c.title}
+                </option>
+              ))}
+            </select>
+          </div>
         )}
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" /> {error}
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800 flex items-center gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
       {notice && (
-        <div className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3 text-xs font-semibold text-tealMuted-700 flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4" /> {notice}
+        <div role="status" className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-sm font-medium text-tealMuted-700 flex items-center gap-2.5">
+          <CheckCircle2 className="h-4 w-4 shrink-0" /> {notice}
         </div>
       )}
 
@@ -260,21 +281,28 @@ export const LawyerCasesWorkspacePage: React.FC = () => {
           </div>
 
           {/* 11-Section Workspace Organised into 5 Focused High-Density Tabs */}
-          <div className="flex flex-wrap gap-2 border-b border-indigoDeep-100 pb-2">
+          <div
+            role="tablist"
+            aria-label="Case workspace sections"
+            className="flex flex-wrap gap-2 border-b border-indigoDeep-100 pb-3"
+          >
             {[
-              { id: 'overview_facts', label: '1. Overview, Structured Facts & Missing Info' },
-              { id: 'timeline_evidence', label: '2. Timeline, Evidence & Extracted Entities' },
-              { id: 'research_issues', label: '3. Statutory Authorities & Research Notes' },
-              { id: 'drafting', label: '4. AI-Assisted Drafting Workspace' },
-              { id: 'comms_tasks', label: '5. Client Communication & Tasks' },
+              { id: 'overview_facts', label: '1. Overview & Facts' },
+              { id: 'timeline_evidence', label: '2. Timeline & Evidence' },
+              { id: 'research_issues', label: '3. Authorities & Research' },
+              { id: 'drafting', label: '4. Drafting Workspace' },
+              { id: 'comms_tasks', label: '5. Communication & Tasks' },
             ].map((tb) => (
               <button
                 key={tb.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === tb.id}
                 onClick={() => setTab(tb.id as WorkspaceTab)}
-                className={`rounded-lg px-3.5 py-2 text-xs font-extrabold transition-colors ${
+                className={`rounded-lg px-3.5 py-2 text-xs sm:text-[13px] font-bold transition-colors ${
                   tab === tb.id
-                    ? 'bg-indigoDeep text-white'
-                    : 'bg-white border border-indigoDeep-100 text-charcoal-muted hover:text-indigoDeep'
+                    ? 'bg-indigoDeep text-white shadow-sm'
+                    : 'bg-white border border-indigoDeep-100 text-charcoal-muted hover:text-indigoDeep hover:bg-indigoDeep-50/60'
                 }`}
               >
                 {tb.label}
@@ -290,53 +318,57 @@ export const LawyerCasesWorkspacePage: React.FC = () => {
                   <h3 className="text-sm font-extrabold uppercase tracking-wider text-indigoDeep">
                     Structured Case Facts & Provenance Verification
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {ws.facts.map((f: any) => (
-                      <div key={f.id} className="rounded-xl border border-indigoDeep-100/80 bg-canvasWarm p-3.5 text-xs space-y-1.5">
+                      <div key={f.id} className="rounded-xl border border-indigoDeep-100/80 bg-canvasWarm p-4 text-sm space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <EpistemicBadge sourceType={f.source_type} />
                             <span className="font-extrabold text-indigoDeep">{f.fact_label}</span>
                           </div>
                           <button
                             type="button"
                             onClick={() => handleToggleVerifyFact(f.id)}
-                            className={`rounded px-2 py-0.5 text-[11px] font-bold border ${
+                            className={`rounded-md px-2.5 py-1 text-xs font-bold border transition-colors ${
                               f.verified_by_lawyer
                                 ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                                : 'bg-white border-indigoDeep-100 text-charcoal-muted'
+                                : 'bg-white border-indigoDeep-100 text-charcoal-muted hover:text-indigoDeep'
                             }`}
                           >
                             {f.verified_by_lawyer ? '✓ Verified by Counsel' : 'Mark Verified'}
                           </button>
                         </div>
-                        <p className="text-charcoal leading-relaxed">{f.fact_value}</p>
+                        <p className="text-[13px] sm:text-sm text-charcoal leading-relaxed">{f.fact_value}</p>
                       </div>
                     ))}
                   </div>
 
-                  <form onSubmit={handleAddFact} className="pt-3 border-t border-indigoDeep-100 space-y-2.5">
-                    <div className="text-xs font-bold text-indigoDeep">Add Advocate Structured Fact / Investigation Note</div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <form onSubmit={handleAddFact} className="pt-4 border-t border-indigoDeep-100 space-y-3">
+                    <div className="text-xs font-bold uppercase tracking-wide text-indigoDeep">
+                      Add Advocate Structured Fact / Investigation Note
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <input
                         type="text"
                         required
+                        aria-label="Fact heading"
                         value={factLabel}
                         onChange={(e) => setFactLabel(e.target.value)}
-                        placeholder="Fact heading..."
-                        className="saksham-input text-xs"
+                        placeholder="Fact heading *"
+                        className="saksham-input"
                       />
                       <input
                         type="text"
                         required
+                        aria-label="Structured observation"
                         value={factValue}
                         onChange={(e) => setFactValue(e.target.value)}
-                        placeholder="Structured observation..."
-                        className="saksham-input text-xs sm:col-span-2"
+                        placeholder="Structured observation *"
+                        className="saksham-input sm:col-span-2"
                       />
                     </div>
-                    <button type="submit" className="saksham-btn-secondary text-xs py-1.5 px-3">
-                      <Plus className="h-3.5 w-3.5" /> Add Advocate Note
+                    <button type="submit" className="saksham-btn-secondary text-xs sm:text-sm py-2 px-3.5">
+                      <Plus className="h-4 w-4" /> Add Advocate Note
                     </button>
                   </form>
                 </div>
@@ -679,27 +711,32 @@ export const LawyerCasesWorkspacePage: React.FC = () => {
                 <h3 className="text-sm font-extrabold uppercase tracking-wider text-indigoDeep flex items-center gap-2">
                   <MessageSquare className="h-4 w-4 text-tealMuted" /> Client Communication Thread
                 </h3>
-                <div className="max-h-72 overflow-y-auto space-y-2.5 rounded-xl bg-canvasWarm p-3.5 border border-indigoDeep-100/60">
-                  {ws.messages.map((m: any) => (
-                    <div key={m.id} className="rounded-lg bg-white p-3 border border-indigoDeep-100/60 text-xs">
-                      <div className="flex justify-between font-bold text-indigoDeep">
-                        <span>{m.sender_name}</span>
-                        <span className="text-[10px] text-tealMuted-700">{m.message_type}</span>
+                <div className="max-h-72 overflow-y-auto space-y-2.5 rounded-xl bg-canvasWarm p-4 border border-indigoDeep-100/70">
+                  {ws.messages.length === 0 ? (
+                    <p className="text-sm text-charcoal-muted">No messages exchanged on this case yet.</p>
+                  ) : (
+                    ws.messages.map((m: any) => (
+                      <div key={m.id} className="rounded-lg bg-white p-3.5 border border-indigoDeep-100/70 text-sm">
+                        <div className="flex flex-wrap justify-between gap-2 font-bold text-indigoDeep">
+                          <span>{m.sender_name}</span>
+                          <span className="text-xs font-semibold text-tealMuted-700">{formatStatusLabel(m.message_type)}</span>
+                        </div>
+                        <p className="mt-1.5 text-charcoal leading-relaxed">{m.content}</p>
                       </div>
-                      <p className="mt-1 text-charcoal">{m.content}</p>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
                 <form onSubmit={handleSendMessage} className="flex gap-2">
                   <input
                     type="text"
+                    aria-label="Message to client"
                     value={msgText}
                     onChange={(e) => setMsgText(e.target.value)}
                     placeholder="Send clear, jargon-free update to client..."
-                    className="saksham-input text-xs"
+                    className="saksham-input"
                   />
-                  <button type="submit" className="saksham-btn-primary text-xs">
-                    <Send className="h-3.5 w-3.5" /> Send
+                  <button type="submit" className="saksham-btn-primary shrink-0">
+                    <Send className="h-4 w-4" /> Send
                   </button>
                 </form>
               </div>

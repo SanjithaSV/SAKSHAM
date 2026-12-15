@@ -80,25 +80,25 @@ export const LandingPage: React.FC = () => {
       <PublicHeader />
 
       {/* Hero Section */}
-      <section className="border-b border-indigoDeep-100/80 bg-gradient-to-b from-surfaceWarm to-canvasWarm">
+      <section className="border-b border-indigoDeep-100/90 bg-surfaceWarm">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-tealMuted-100 bg-tealMuted-50 px-3.5 py-1 text-xs font-bold text-tealMuted-700">
-                <ShieldCheck className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-2 rounded-full border border-tealMuted-100 bg-tealMuted-50 px-3.5 py-1.5 text-xs font-bold text-tealMuted-700">
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                 <span>Women's Property & Financial Rights · Initial Region: Karnataka, India</span>
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight text-indigoDeep sm:text-4xl lg:text-[2.65rem] lg:leading-[1.16]">
+              <h1 className="text-3xl font-extrabold tracking-tight text-indigoDeep sm:text-4xl lg:text-[2.6rem] lg:leading-[1.18]">
                 {t(language, 'tagline')}
               </h1>
 
-              <p className="text-base sm:text-lg text-charcoal-muted leading-relaxed max-w-2xl">
+              <p className="text-base sm:text-[17px] text-charcoal-muted leading-relaxed max-w-2xl">
                 {t(language, 'heroSub')}
               </p>
 
               {activeLangMeta?.coverageStatus === 'CORE_UI_PREVIEW' && (
-                <div className="rounded-lg border border-goldWarm-100 bg-goldWarm-50 px-3.5 py-2 text-xs text-goldWarm-600 font-medium">
+                <div className="rounded-lg border border-goldWarm-100 bg-goldWarm-50 px-4 py-2.5 text-xs text-goldWarm-600 font-medium leading-relaxed">
                   {activeLangMeta.coverageNote}
                 </div>
               )}
@@ -107,57 +107,57 @@ export const LandingPage: React.FC = () => {
               <div className="flex flex-col sm:flex-row gap-3.5 pt-1">
                 <Link
                   to="/get-help"
-                  className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-indigoDeep px-6 py-3.5 text-base font-bold text-white shadow-elevated hover:bg-indigoDeep-600 transition-colors"
+                  className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-indigoDeep px-6 py-3.5 text-base font-bold text-white shadow-card hover:bg-indigoDeep-600 transition-colors"
                 >
-                  <Sparkles className="h-5 w-5 text-goldWarm-100" />
+                  <Sparkles className="h-5 w-5 text-goldWarm-100 shrink-0" />
                   <span>{t(language, 'ctaClient')}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4 shrink-0" />
                 </Link>
 
                 <Link
                   to="/auth?mode=login&role=LAWYER"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-indigoDeep-100 bg-white px-5 py-3.5 text-base font-bold text-indigoDeep hover:bg-indigoDeep-50 transition-colors"
                 >
-                  <Scale className="h-5 w-5 text-tealMuted" />
+                  <Scale className="h-5 w-5 text-tealMuted shrink-0" />
                   <span>{t(language, 'ctaLawyer')}</span>
                 </Link>
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-semibold text-charcoal-muted">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-2 text-xs sm:text-[13px] font-semibold text-charcoal-muted">
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-tealMuted" /> Explore publicly without signing up
+                  <CheckCircle2 className="h-4 w-4 text-tealMuted shrink-0" /> Explore publicly without signing up
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-tealMuted" /> No legal jargon required
+                  <CheckCircle2 className="h-4 w-4 text-tealMuted shrink-0" /> No legal jargon required
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-tealMuted" /> No Aadhaar required
+                  <CheckCircle2 className="h-4 w-4 text-tealMuted shrink-0" /> No Aadhaar required
                 </span>
               </div>
             </div>
 
             {/* Reassuring Guided Preview Card */}
             <div className="lg:col-span-5">
-              <div className="saksham-card p-6 space-y-4 border-indigoDeep-100">
-                <div className="flex items-center justify-between border-b border-indigoDeep-100/70 pb-3">
+              <div className="saksham-card p-6 sm:p-7 space-y-5 border-indigoDeep-100">
+                <div className="flex items-center justify-between gap-2 border-b border-indigoDeep-100/80 pb-3.5">
                   <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
                     You Do Not Need Legal Jargon
                   </span>
-                  <span className="rounded-md bg-lavenderSoft px-2 py-0.5 text-[11px] font-semibold text-indigoDeep">
-                    Step-by-Step Guidance
+                  <span className="rounded-md bg-lavenderSoft px-2.5 py-0.5 text-xs font-semibold text-indigoDeep">
+                    Step-by-Step
                   </span>
                 </div>
 
-                <div className="rounded-lg bg-canvasWarm p-3.5 border border-indigoDeep-100/60 text-sm text-charcoal">
+                <div className="rounded-lg bg-canvasWarm p-4 border border-indigoDeep-100/70 text-sm text-charcoal leading-relaxed">
                   <p className="text-xs font-bold text-charcoal-muted mb-1">Example situation you can share:</p>
                   <p className="italic">
                     "My father passed away in Mysuru. My brothers say I have no right to our property because I am married."
                   </p>
                 </div>
 
-                <div className="space-y-2.5 text-xs sm:text-sm">
-                  <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-indigoDeep text-[11px] font-bold text-white">
+                <div className="space-y-3 text-sm leading-relaxed">
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigoDeep text-xs font-bold text-white">
                       1
                     </span>
                     <p className="text-charcoal">
@@ -165,8 +165,8 @@ export const LandingPage: React.FC = () => {
                       (personal law, Will status, property type).
                     </p>
                   </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tealMuted text-[11px] font-bold text-white">
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-tealMuted text-xs font-bold text-white">
                       2
                     </span>
                     <p className="text-charcoal">
@@ -174,8 +174,8 @@ export const LandingPage: React.FC = () => {
                       Hindu Succession Act) while separating facts from open questions.
                     </p>
                   </div>
-                  <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-goldWarm text-[11px] font-bold text-white">
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-goldWarm text-xs font-bold text-white">
                       3
                     </span>
                     <p className="text-charcoal">
@@ -185,7 +185,7 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="pt-1 flex items-center justify-between border-t border-indigoDeep-100/70 text-xs">
+                <div className="pt-3 flex items-center justify-between border-t border-indigoDeep-100/80 text-xs sm:text-sm">
                   <Link to="/rights" className="font-bold text-tealMuted-700 hover:underline">
                     Browse Rights Library →
                   </Link>
@@ -208,7 +208,7 @@ export const LandingPage: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             {
               icon: Sparkles,
@@ -241,14 +241,14 @@ export const LandingPage: React.FC = () => {
             return (
               <div key={card.step} className="saksham-card p-5 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center justify-between mb-3.5">
                     <span className="rounded-md bg-indigoDeep-50 px-2.5 py-1 text-xs font-bold text-indigoDeep">
                       {card.step}
                     </span>
                     <Icon className="h-5 w-5 text-tealMuted" />
                   </div>
                   <h3 className="text-base font-bold text-indigoDeep">{card.title}</h3>
-                  <p className="mt-1.5 text-xs sm:text-sm text-charcoal-muted leading-relaxed">{card.body}</p>
+                  <p className="mt-2 text-sm text-charcoal-muted leading-relaxed">{card.body}</p>
                 </div>
               </div>
             );
@@ -271,18 +271,18 @@ export const LandingPage: React.FC = () => {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {TEN_AREAS.map((area) => (
               <Link
                 key={area.id}
                 to={`/rights?domain=${area.id}`}
-                className="group rounded-xl border border-indigoDeep-100/80 bg-canvasWarm/70 p-4 transition-all hover:border-tealMuted hover:bg-white hover:shadow-card"
+                className="group rounded-xl border border-indigoDeep-100/90 bg-canvasWarm/75 p-4.5 p-4 transition-colors hover:border-tealMuted hover:bg-white hover:shadow-card flex flex-col"
               >
                 <div className="mb-3 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-indigoDeep-50 text-indigoDeep group-hover:bg-tealMuted group-hover:text-white transition-colors">
                   <DomainIcon domainId={area.id} className="h-4 w-4" />
                 </div>
                 <h3 className="text-sm font-bold text-indigoDeep leading-snug">{area.title}</h3>
-                <p className="mt-1.5 text-xs text-charcoal-muted leading-relaxed">{area.desc}</p>
+                <p className="mt-2 text-[13px] text-charcoal-muted leading-relaxed">{area.desc}</p>
               </Link>
             ))}
           </div>

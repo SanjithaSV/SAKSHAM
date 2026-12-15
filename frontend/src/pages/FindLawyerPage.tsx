@@ -123,78 +123,90 @@ export const FindLawyerPage: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-6xl py-4 space-y-6">
+    <div className="mx-auto max-w-6xl space-y-6">
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
-          Verified & Transparent Counsel Discovery
-        </span>
-        <h1 className="text-2xl font-extrabold text-indigoDeep">Find a Lawyer</h1>
-        <p className="text-sm text-charcoal-muted">
+        <span className="saksham-eyebrow">Verified & Transparent Counsel Discovery</span>
+        <h1 className="saksham-page-title">Find a Lawyer</h1>
+        <p className="saksham-page-subtitle">
           Filter advocates by Karnataka district, area of law, languages spoken, and Legal Aid referral acceptance.
         </p>
       </div>
 
       {directoryNotice && (
-        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 flex items-start gap-2.5">
+        <div className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs sm:text-[13px] font-medium text-amber-900 flex items-start gap-2.5 leading-relaxed">
           <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-amber-800" />
           <span>{directoryNotice}</span>
         </div>
       )}
 
       {feedback && (
-        <div className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-xs font-semibold text-tealMuted-700 flex items-center gap-2">
-          <CheckCircle2 className="h-4 w-4" /> {feedback}
+        <div role="status" className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-sm font-medium text-tealMuted-700 flex items-center gap-2.5">
+          <CheckCircle2 className="h-4 w-4 shrink-0" /> {feedback}
         </div>
       )}
       {error && !modalLawyer && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-800 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" /> {error}
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800 flex items-center gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
 
       {/* Search & Filters */}
-      <div className="saksham-card p-4 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
-        <div className="sm:col-span-4 relative">
-          <Search className="absolute left-3.5 top-3 h-4 w-4 text-charcoal-muted" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && loadDirectory()}
-            placeholder="Name, language, court..."
-            className="saksham-input pl-10"
-          />
+      <div className="saksham-card p-4 sm:p-5 space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          <div className="md:col-span-5 relative">
+            <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-charcoal-muted" />
+            <input
+              type="text"
+              aria-label="Search advocates by name, language, or court"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && loadDirectory()}
+              placeholder="Search by name, language, or court..."
+              className="saksham-input pl-10"
+            />
+          </div>
+          <div className="md:col-span-3">
+            <select
+              aria-label="Filter by Karnataka district"
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              className="saksham-input"
+            >
+              <option value="">All Karnataka Districts</option>
+              <option value="Bengaluru">Bengaluru Urban / Rural</option>
+              <option value="Mysuru">Mysuru & Mandya</option>
+              <option value="Dharwad">Dharwad & Belagavi</option>
+              <option value="Mangaluru">Mangaluru / Dakshina Kannada</option>
+            </select>
+          </div>
+          <div className="md:col-span-4">
+            <select
+              aria-label="Filter by legal specialisation"
+              value={specialisation}
+              onChange={(e) => setSpecialisation(e.target.value)}
+              className="saksham-input"
+            >
+              <option value="">All Legal Specialisations</option>
+              {Object.entries(DOMAIN_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
-        <div className="sm:col-span-3">
-          <select value={district} onChange={(e) => setDistrict(e.target.value)} className="saksham-input">
-            <option value="">All Karnataka Districts</option>
-            <option value="Bengaluru">Bengaluru Urban / Rural</option>
-            <option value="Mysuru">Mysuru & Mandya</option>
-            <option value="Dharwad">Dharwad & Belagavi</option>
-            <option value="Mangaluru">Mangaluru / Dakshina Kannada</option>
-          </select>
-        </div>
-        <div className="sm:col-span-3">
-          <select value={specialisation} onChange={(e) => setSpecialisation(e.target.value)} className="saksham-input">
-            <option value="">All Legal Specialisations</option>
-            {Object.entries(DOMAIN_LABELS).map(([k, v]) => (
-              <option key={k} value={k}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2">
-          <label className="flex items-center gap-1.5 text-xs font-bold text-indigoDeep cursor-pointer">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label className="inline-flex items-center gap-2 text-sm font-semibold text-indigoDeep cursor-pointer">
             <input
               type="checkbox"
               checked={legalAidOnly}
               onChange={(e) => setLegalAidOnly(e.target.checked)}
+              className="h-4 w-4 rounded border-indigoDeep-100"
             />
-            <span>Legal Aid Friendly</span>
+            <span>Show only advocates accepting Legal Aid / pro-bono referrals</span>
           </label>
-          <button onClick={loadDirectory} className="saksham-btn-secondary py-2 px-2.5" title="Apply search">
-            <Filter className="h-4 w-4" />
+          <button onClick={loadDirectory} className="saksham-btn-secondary py-2 px-4 text-xs sm:text-sm">
+            <Filter className="h-4 w-4" /> Apply Filters
           </button>
         </div>
       </div>
@@ -231,25 +243,25 @@ export const FindLawyerPage: React.FC = () => {
                 </div>
 
                 {lw.demo_disclaimer && (
-                  <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-1.5 text-[11px] font-medium text-amber-900">
+                  <div className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-medium text-amber-900 leading-relaxed">
                     {lw.demo_disclaimer}
                   </div>
                 )}
 
-                {lw.bio && <p className="text-xs text-charcoal leading-relaxed">{lw.bio}</p>}
+                {lw.bio && <p className="text-sm text-charcoal leading-relaxed">{lw.bio}</p>}
 
                 <div className="flex flex-wrap gap-1.5">
                   {(lw.specialisations || []).map((sp: string) => (
                     <span
                       key={sp}
-                      className="rounded-md bg-indigoDeep-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigoDeep"
+                      className="rounded-md bg-indigoDeep-50 px-2.5 py-1 text-xs font-semibold text-indigoDeep"
                     >
                       {DOMAIN_LABELS[sp] || sp}
                     </span>
                   ))}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-charcoal-muted border-t border-indigoDeep-100/60 pt-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[13px] text-charcoal-muted border-t border-indigoDeep-100/70 pt-3.5">
                   <div className="flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-tealMuted shrink-0" />
                     <span>Languages: {(lw.languages || []).join(', ') || 'English'}</span>
@@ -289,41 +301,51 @@ export const FindLawyerPage: React.FC = () => {
 
       {/* Granular Consent Consultation Request Modal */}
       {modalLawyer && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-indigoDeep/50 p-4">
-          <div className="saksham-card max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
-            <div className="flex items-start justify-between border-b border-indigoDeep-100 pb-3">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Request Consultation with ${modalLawyer.full_name}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-indigoDeep/50 p-4"
+        >
+          <div className="saksham-card max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div className="flex items-start justify-between gap-3 border-b border-indigoDeep-100 pb-3.5">
               <div>
-                <h3 className="text-base font-extrabold text-indigoDeep">
+                <h3 className="text-lg font-extrabold text-indigoDeep">
                   Request Consultation with {modalLawyer.full_name}
                 </h3>
-                <p className="text-xs text-charcoal-muted">
+                <p className="text-xs sm:text-[13px] text-charcoal-muted mt-0.5">
                   Only the case summary and specific documents you tick below will be shared.
                 </p>
               </div>
-              <button onClick={() => setModalLawyer(null)} className="p-1 text-charcoal-muted">
+              <button
+                type="button"
+                aria-label="Close consultation modal"
+                onClick={() => setModalLawyer(null)}
+                className="rounded-lg p-1.5 text-charcoal-muted hover:bg-indigoDeep-50 shrink-0"
+              >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             {error && (
-              <div className="rounded-lg bg-red-50 border border-red-200 p-2.5 text-xs font-semibold text-red-800">
+              <div role="alert" className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm font-medium text-red-800">
                 {error}
               </div>
             )}
 
             {myCases.length === 0 ? (
-              <div className="rounded-xl bg-canvasWarm p-4 text-xs space-y-2">
+              <div className="rounded-xl bg-canvasWarm p-5 text-sm space-y-2.5">
                 <p className="font-bold text-indigoDeep">Please organise a case summary first.</p>
-                <p className="text-charcoal-muted">
+                <p className="text-charcoal-muted leading-relaxed">
                   Create a structured case in <strong>Get Legal Help</strong> so the lawyer receives clear facts without
                   you repeating your story.
                 </p>
-                <Link to="/get-help" className="saksham-btn-teal text-xs mt-2">
+                <Link to="/get-help" className="saksham-btn-teal text-sm mt-2">
                   Start Guided Intake
                 </Link>
               </div>
             ) : (
-              <form onSubmit={submitConsultation} className="space-y-4 text-xs">
+              <form onSubmit={submitConsultation} className="space-y-4 text-sm">
                 <div>
                   <label className="saksham-label">1. Select Case to Share Summary</label>
                   <select

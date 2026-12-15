@@ -16,7 +16,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { apiRequest, downloadPrivateDocument } from '../api/client';
-import { DOMAIN_LABELS, EpistemicBadge } from '../components/DesignSystem';
+import { DOMAIN_LABELS, EpistemicBadge, formatStatusLabel } from '../components/DesignSystem';
 
 export const ClientCasesPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -118,13 +118,11 @@ export const ClientCasesPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
-            Personal Case & Consent Manager
-          </span>
-          <h1 className="text-2xl font-extrabold text-indigoDeep">My Cases</h1>
-          <p className="text-sm text-charcoal-muted">
+          <span className="saksham-eyebrow">Personal Case & Consent Manager</span>
+          <h1 className="saksham-page-title">My Cases</h1>
+          <p className="saksham-page-subtitle">
             Track timelines, plain-language legal explanations, lawyer requests, and control exactly which files your
             lawyer can see.
           </p>
@@ -135,13 +133,13 @@ export const ClientCasesPage: React.FC = () => {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-800 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4" /> {error}
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800 flex items-center gap-2.5">
+          <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
       {actionNotice && (
-        <div className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-xs font-semibold text-tealMuted-700 flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4" /> {actionNotice}
+        <div role="status" className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-sm font-medium text-tealMuted-700 flex items-center gap-2.5">
+          <ShieldCheck className="h-4 w-4 shrink-0" /> {actionNotice}
         </div>
       )}
 
@@ -171,13 +169,13 @@ export const ClientCasesPage: React.FC = () => {
                       : 'border-indigoDeep-100 bg-white text-charcoal hover:border-tealMuted'
                   }`}
                 >
-                  <div className="flex items-center justify-between text-xs font-bold">
+                  <div className="flex items-center justify-between gap-2 text-xs font-bold">
                     <span className={active ? 'text-goldWarm-100' : 'text-tealMuted-700'}>{c.case_number}</span>
-                    <span className={`rounded px-2 py-0.5 text-[10px] ${active ? 'bg-white/15' : 'bg-indigoDeep-50 text-indigoDeep'}`}>
-                      {c.status.replace(/_/g, ' ')}
+                    <span className={`rounded px-2 py-0.5 text-[11px] ${active ? 'bg-white/15' : 'bg-indigoDeep-50 text-indigoDeep'}`}>
+                      {formatStatusLabel(c.status)}
                     </span>
                   </div>
-                  <div className="mt-1.5 text-sm font-extrabold leading-snug">{c.title}</div>
+                  <div className="mt-1.5 text-[15px] font-extrabold leading-snug">{c.title}</div>
                   <div className={`mt-2 text-xs ${active ? 'text-indigoDeep-100' : 'text-charcoal-muted'}`}>
                     {DOMAIN_LABELS[c.domain_category] || c.domain_category} · {c.district}
                   </div>
@@ -212,20 +210,20 @@ export const ClientCasesPage: React.FC = () => {
 
                 {/* Plain-Language Dual Explanation (Client View) */}
                 {workspace.dual_explanation?.client_explanation && (
-                  <div className="rounded-xl border border-lavenderSoft-300 bg-lavenderSoft-100/70 p-4 space-y-2.5">
-                    <div className="flex items-center justify-between">
+                  <div className="rounded-xl border border-lavenderSoft-300 bg-lavenderSoft-100/70 p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-indigoDeep">
                         What the Law Means for Your Situation (Plain-Language View)
                       </span>
                       <EpistemicBadge sourceType="PRELIMINARY_AI_INTERPRETATION" />
                     </div>
-                    <p className="text-xs sm:text-sm text-charcoal leading-relaxed">
+                    <p className="text-sm text-charcoal leading-relaxed">
                       {workspace.dual_explanation.client_explanation.plain_meaning}
                     </p>
                     {workspace.dual_explanation.client_explanation.possible_next_steps?.length > 0 && (
                       <div className="pt-1">
-                        <div className="text-xs font-bold text-indigoDeep mb-1">Suggested Practical Steps:</div>
-                        <ul className="space-y-1 text-xs text-charcoal">
+                        <div className="text-xs font-bold text-indigoDeep mb-1.5">Suggested Practical Steps:</div>
+                        <ul className="space-y-1.5 text-[13px] sm:text-sm text-charcoal leading-relaxed">
                           {workspace.dual_explanation.client_explanation.possible_next_steps.map(
                             (st: string, i: number) => (
                               <li key={i}>• {st}</li>
@@ -238,13 +236,13 @@ export const ClientCasesPage: React.FC = () => {
                       {(workspace.dual_explanation.client_explanation.sources || []).map((s: any, i: number) => (
                         <span
                           key={i}
-                          className="inline-flex items-center gap-1 rounded bg-white px-2 py-0.5 text-[11px] font-bold text-tealMuted-700 border border-indigoDeep-100"
+                          className="inline-flex items-center gap-1 rounded bg-white px-2.5 py-1 text-xs font-bold text-tealMuted-700 border border-indigoDeep-100"
                         >
-                          <BookOpen className="h-3 w-3" /> {s.citation}
+                          <BookOpen className="h-3.5 w-3.5 shrink-0" /> {s.citation}
                         </span>
                       ))}
                     </div>
-                    <p className="text-[11px] text-charcoal-muted italic">
+                    <p className="text-xs text-charcoal-muted italic leading-relaxed">
                       {workspace.dual_explanation.client_explanation.uncertainty_indicator}
                     </p>
                   </div>
@@ -299,32 +297,32 @@ export const ClientCasesPage: React.FC = () => {
                       return (
                         <div
                           key={doc.id}
-                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3.5 text-xs"
+                          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-indigoDeep-100 bg-canvasWarm p-4 text-sm"
                         >
-                          <div>
-                            <div className="font-bold text-indigoDeep">{doc.original_filename}</div>
-                            <div className="text-charcoal-muted mt-0.5">
+                          <div className="min-w-0">
+                            <div className="font-bold text-indigoDeep break-all">{doc.original_filename}</div>
+                            <div className="text-xs sm:text-[13px] text-charcoal-muted mt-0.5 leading-relaxed">
                               {doc.description || doc.metadata?.extraction_summary}
                             </div>
                           </div>
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex flex-wrap items-center gap-2 shrink-0">
                             {workspace.case.assigned_lawyer_user_id && (
                               <button
                                 type="button"
                                 onClick={() => handleToggleDocSharing(doc.id, Boolean(sharedWithAssigned))}
-                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-bold border ${
+                                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold border transition-colors ${
                                   sharedWithAssigned
-                                    ? 'border-tealMuted bg-tealMuted-50 text-tealMuted-700'
-                                    : 'border-indigoDeep-100 bg-white text-charcoal-muted'
+                                    ? 'border-tealMuted bg-tealMuted-50 text-tealMuted-700 hover:bg-tealMuted-100/60'
+                                    : 'border-indigoDeep-100 bg-white text-charcoal-muted hover:bg-indigoDeep-50'
                                 }`}
                               >
                                 {sharedWithAssigned ? (
                                   <>
-                                    <Unlock className="h-3.5 w-3.5" /> Shared with Lawyer (Click to Revoke)
+                                    <Unlock className="h-3.5 w-3.5 shrink-0" /> Shared with Lawyer (Click to Revoke)
                                   </>
                                 ) : (
                                   <>
-                                    <Lock className="h-3.5 w-3.5" /> Private Only (Click to Share)
+                                    <Lock className="h-3.5 w-3.5 shrink-0" /> Private Only (Click to Share)
                                   </>
                                 )}
                               </button>
@@ -336,8 +334,9 @@ export const ClientCasesPage: React.FC = () => {
                                   setError(err.message || 'Unable to download document.')
                                 )
                               }
-                              className="saksham-btn-secondary py-1.5 px-2.5 text-xs"
+                              className="saksham-btn-secondary py-2 px-3 text-xs"
                               title="Download file"
+                              aria-label={`Download ${doc.original_filename}`}
                             >
                               <Download className="h-3.5 w-3.5" />
                             </button>
@@ -413,19 +412,19 @@ export const ClientCasesPage: React.FC = () => {
                   )}
                 </div>
 
-                <div className="max-h-64 overflow-y-auto space-y-2.5 rounded-xl bg-canvasWarm p-3.5 border border-indigoDeep-100/60">
+                <div className="max-h-72 overflow-y-auto space-y-2.5 rounded-xl bg-canvasWarm p-4 border border-indigoDeep-100/70">
                   {workspace.messages.length === 0 ? (
-                    <p className="text-xs text-charcoal-muted">No messages exchanged on this case yet.</p>
+                    <p className="text-sm text-charcoal-muted">No messages exchanged on this case yet.</p>
                   ) : (
                     workspace.messages.map((m: any) => (
-                      <div key={m.id} className="rounded-lg bg-white p-3 shadow-sm border border-indigoDeep-100/60 text-xs">
-                        <div className="flex items-center justify-between">
+                      <div key={m.id} className="rounded-lg bg-white p-3.5 shadow-sm border border-indigoDeep-100/70 text-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-bold text-indigoDeep">{m.sender_name}</span>
-                          <span className="text-[10px] font-semibold uppercase text-tealMuted-700">
-                            {m.message_type.replace(/_/g, ' ')}
+                          <span className="text-xs font-semibold text-tealMuted-700">
+                            {formatStatusLabel(m.message_type)}
                           </span>
                         </div>
-                        <p className="mt-1 text-charcoal">{m.content}</p>
+                        <p className="mt-1.5 text-charcoal leading-relaxed">{m.content}</p>
                       </div>
                     ))
                   )}

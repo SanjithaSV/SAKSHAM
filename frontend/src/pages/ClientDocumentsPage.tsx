@@ -121,19 +121,19 @@ export const ClientDocumentsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <span className="text-xs font-bold uppercase tracking-wider text-tealMuted-700">
+        <span className="saksham-eyebrow">
           {storageSec?.security_mode_label || 'Private Permission-Gated Evidence Vault'}
         </span>
-        <h1 className="text-2xl font-extrabold text-indigoDeep">My Documents</h1>
-        <p className="text-sm text-charcoal-muted">
+        <h1 className="saksham-page-title">My Documents</h1>
+        <p className="saksham-page-subtitle">
           Organise your property deeds, RTC/Khata extracts, certificates, and financial proof. No lawyer can view any
           file unless you explicitly turn on sharing for that file.
         </p>
       </div>
 
       {storageSec && !encryptionActive && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-semibold text-amber-900 flex items-center gap-2">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs sm:text-[13px] font-medium text-amber-900 flex items-start gap-2.5 leading-relaxed">
+          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>
             Storage Mode Notice: {storageSec.security_mode_label}. New document uploads require a valid 32-byte{' '}
             <code>DOCUMENT_ENCRYPTION_KEY</code> in the server configuration so files and extracted text are encrypted
@@ -143,35 +143,37 @@ export const ClientDocumentsPage: React.FC = () => {
       )}
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-800 flex items-center gap-2">
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800 flex items-center gap-2.5">
           <AlertCircle className="h-4 w-4 shrink-0" /> {error}
         </div>
       )}
       {uploadSuccess && (
-        <div className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-xs font-semibold text-tealMuted-700 flex items-center gap-2">
+        <div role="status" className="rounded-xl border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-sm font-medium text-tealMuted-700 flex items-center gap-2.5">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {uploadSuccess}
         </div>
       )}
 
       {/* Upload Form Card */}
-      <form onSubmit={handleUpload} className="saksham-card p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <form onSubmit={handleUpload} className="saksham-card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-indigoDeep-100/80">
           <h2 className="text-base font-extrabold text-indigoDeep flex items-center gap-2">
             <FileUp className="h-4 w-4 text-tealMuted" /> Upload & Categorise Document
           </h2>
-          <span className="text-[11px] font-semibold text-charcoal-muted">
+          <span className="text-xs font-medium text-charcoal-muted">
             PDF, TXT, PNG, JPG, DOC/DOCX · Max 15 MB
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="saksham-label">1. Select File</label>
+            <label className="saksham-label">
+              1. Select File <span className="text-red-600">*</span>
+            </label>
             <input
               type="file"
               accept=".pdf,.txt,.png,.jpg,.jpeg,.doc,.docx"
               onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
-              className="saksham-input text-xs py-2"
+              className="saksham-input text-xs py-2 file:mr-2.5 file:rounded-md file:border-0 file:bg-indigoDeep-50 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-indigoDeep"
             />
           </div>
           <div>
@@ -281,27 +283,27 @@ export const ClientDocumentsPage: React.FC = () => {
                   <div className="flex items-start gap-2.5">
                     <FileText className="h-5 w-5 text-tealMuted shrink-0 mt-0.5" />
                     <div>
-                      <h3 className="text-sm font-extrabold text-indigoDeep break-all">{doc.original_filename}</h3>
-                      {doc.description && <p className="text-xs text-charcoal-muted mt-0.5">{doc.description}</p>}
+                      <h3 className="text-base font-extrabold text-indigoDeep break-all leading-snug">{doc.original_filename}</h3>
+                      {doc.description && <p className="text-[13px] text-charcoal-muted mt-1 leading-relaxed">{doc.description}</p>}
                     </div>
                   </div>
 
                   {doc.metadata?.extraction_summary && (
-                    <div className="rounded-lg bg-canvasWarm p-3 border border-indigoDeep-100/60 text-xs space-y-1.5">
+                    <div className="rounded-lg bg-canvasWarm p-3.5 border border-indigoDeep-100/70 text-[13px] space-y-1.5 leading-relaxed">
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
-                        <span className="font-bold text-indigoDeep">
+                        <span className="text-xs font-bold text-indigoDeep">
                           Automated Intelligence ({doc.processing_status} · Unverified):
                         </span>
                         {doc.metadata?.is_ambiguous_classification && (
-                          <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-[10px] font-bold text-amber-900">
+                          <span className="rounded bg-amber-100 border border-amber-300 px-2 py-0.5 text-[11px] font-bold text-amber-900">
                             Ambiguous Type — Review Category
                           </span>
                         )}
                       </div>
                       <div className="text-charcoal-muted">{doc.metadata.extraction_summary}</div>
                       {doc.metadata?.supporting_indicators?.length > 0 && (
-                        <div className="text-[11px] text-charcoal-muted">
-                          <strong>Indicators:</strong> {doc.metadata.supporting_indicators.slice(0, 4).join(', ')}
+                        <div className="text-xs text-charcoal-muted">
+                          <strong className="text-indigoDeep">Indicators:</strong> {doc.metadata.supporting_indicators.slice(0, 4).join(', ')}
                         </div>
                       )}
                     </div>
@@ -350,22 +352,29 @@ export const ClientDocumentsPage: React.FC = () => {
 
       {/* Preview Modal */}
       {previewDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-indigoDeep/50 p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Preview ${previewDoc.original_filename}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-indigoDeep/50 p-4"
+        >
           <div className="saksham-card max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-indigoDeep-100">
+            <div className="flex items-start justify-between gap-3 px-6 py-4 border-b border-indigoDeep-100">
               <div>
-                <h3 className="text-base font-extrabold text-indigoDeep">{previewDoc.original_filename}</h3>
-                <p className="text-xs text-charcoal-muted">{previewDoc.extraction_notice}</p>
+                <h3 className="text-base font-extrabold text-indigoDeep break-all">{previewDoc.original_filename}</h3>
+                <p className="text-xs sm:text-[13px] text-charcoal-muted mt-0.5">{previewDoc.extraction_notice}</p>
               </div>
               <button
+                type="button"
+                aria-label="Close document preview"
                 onClick={() => setPreviewDoc(null)}
-                className="rounded-lg p-1.5 text-charcoal-muted hover:bg-indigoDeep-50"
+                className="rounded-lg p-1.5 text-charcoal-muted hover:bg-indigoDeep-50 shrink-0"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="p-5 overflow-y-auto space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3 rounded-lg bg-canvasWarm p-3 border border-indigoDeep-100/70">
+            <div className="p-6 overflow-y-auto space-y-4 text-xs sm:text-[13px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl bg-canvasWarm p-4 border border-indigoDeep-100/70">
                 <div>
                   <strong>Processing Status:</strong> {previewDoc.processing_status}
                 </div>

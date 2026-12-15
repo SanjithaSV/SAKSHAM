@@ -12,7 +12,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
-import { DOMAIN_LABELS, VerificationBadge } from '../components/DesignSystem';
+import { DOMAIN_LABELS, VerificationBadge, formatStatusLabel } from '../components/DesignSystem';
 
 export const LawyerDashboardPage: React.FC = () => {
   const [data, setData] = useState<any>(null);
@@ -52,25 +52,25 @@ export const LawyerDashboardPage: React.FC = () => {
       <div className="saksham-card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-extrabold text-indigoDeep">{data?.lawyer_name}</h1>
+            <h1 className="text-2xl font-extrabold tracking-tight text-indigoDeep">{data?.lawyer_name}</h1>
             <VerificationBadge status={data?.verification_status || 'REGISTERED'} isDemo={data?.is_demo} />
           </div>
-          <p className="mt-1 text-xs text-charcoal-muted">
+          <p className="mt-1.5 text-sm text-charcoal-muted">
             Consented Case Management, Structured Evidence Analysis & Grounded Statutory Research Workspace
           </p>
         </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link to="/lawyer/research" className="saksham-btn-secondary text-xs">
+        <div className="flex flex-wrap gap-2.5 shrink-0">
+          <Link to="/lawyer/research" className="saksham-btn-secondary text-xs sm:text-sm">
             <FileSearch className="h-4 w-4 text-tealMuted" /> Statutory Research
           </Link>
-          <Link to="/lawyer/drafting" className="saksham-btn-primary text-xs">
+          <Link to="/lawyer/drafting" className="saksham-btn-primary text-xs sm:text-sm">
             <PenTool className="h-4 w-4" /> Drafting Assistant
           </Link>
         </div>
       </div>
 
       {/* KPI Metrics Row */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-3.5">
+      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-3.5">
         {[
           { label: 'Assigned Cases', val: data?.stats?.assigned_cases ?? 0, to: '/lawyer/cases' },
           { label: 'New Requests', val: data?.stats?.pending_consultations ?? 0, to: '/lawyer/consultations' },
@@ -92,35 +92,35 @@ export const LawyerDashboardPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left: Assigned Cases & Incoming Consultation Requests */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="saksham-card p-5 space-y-3.5">
-            <div className="flex items-center justify-between">
+          <div className="saksham-card p-5 sm:p-6 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-indigoDeep flex items-center gap-2">
                 <Briefcase className="h-4 w-4 text-tealMuted" /> Consented Active Cases
               </h2>
-              <Link to="/lawyer/cases" className="text-xs font-bold text-tealMuted-700 hover:underline">
+              <Link to="/lawyer/cases" className="text-xs sm:text-sm font-bold text-tealMuted-700 hover:underline">
                 Open Case Workspace →
               </Link>
             </div>
 
             {data?.assigned_cases?.length === 0 ? (
-              <p className="text-xs text-charcoal-muted">No client-consented cases currently assigned.</p>
+              <p className="text-sm text-charcoal-muted">No client-consented cases currently assigned.</p>
             ) : (
-              <div className="divide-y divide-indigoDeep-100/70">
+              <div className="divide-y divide-indigoDeep-100/80">
                 {data?.assigned_cases?.map((c: any) => (
                   <Link
                     key={c.id}
                     to={`/lawyer/cases?caseId=${c.id}`}
-                    className="block py-3.5 first:pt-1 last:pb-1 hover:bg-canvasWarm/70 rounded-lg px-2 transition-colors"
+                    className="block py-3.5 first:pt-1 last:pb-1 hover:bg-canvasWarm/80 rounded-lg px-2.5 -mx-2.5 transition-colors"
                   >
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="font-extrabold text-tealMuted-700">{c.case_number}</span>
-                      <span className="rounded bg-indigoDeep-50 px-2 py-0.5 text-[11px] font-bold text-indigoDeep">
-                        {c.urgency} · {c.status.replace(/_/g, ' ')}
+                      <span className="rounded bg-indigoDeep-50 px-2.5 py-0.5 text-xs font-semibold text-indigoDeep">
+                        {formatStatusLabel(c.urgency)} · {formatStatusLabel(c.status)}
                       </span>
                     </div>
-                    <div className="mt-1 text-sm font-bold text-indigoDeep">{c.title}</div>
-                    <div className="mt-1 text-xs text-charcoal-muted">
-                      Client: <strong>{c.client_name}</strong> · {DOMAIN_LABELS[c.domain_category] || c.domain_category} ·{' '}
+                    <div className="mt-1 text-[15px] font-bold text-indigoDeep leading-snug">{c.title}</div>
+                    <div className="mt-1 text-xs sm:text-[13px] text-charcoal-muted">
+                      Client: <strong className="text-charcoal">{c.client_name}</strong> · {DOMAIN_LABELS[c.domain_category] || c.domain_category} ·{' '}
                       {c.district}
                     </div>
                   </Link>
@@ -129,26 +129,26 @@ export const LawyerDashboardPage: React.FC = () => {
             )}
           </div>
 
-          <div className="saksham-card p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="saksham-card p-5 sm:p-6 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-indigoDeep flex items-center gap-2">
                 <UserCheck className="h-4 w-4 text-goldWarm-600" /> Incoming Consultation Requests
               </h2>
-              <Link to="/lawyer/consultations" className="text-xs font-bold text-tealMuted-700 hover:underline">
+              <Link to="/lawyer/consultations" className="text-xs sm:text-sm font-bold text-tealMuted-700 hover:underline">
                 Review All →
               </Link>
             </div>
             {data?.new_consultation_requests?.length === 0 ? (
-              <p className="text-xs text-charcoal-muted">No pending consultation requests awaiting response.</p>
+              <p className="text-sm text-charcoal-muted">No pending consultation requests awaiting response.</p>
             ) : (
               data?.new_consultation_requests?.map((r: any) => (
-                <div key={r.id} className="rounded-xl border border-goldWarm-100 bg-goldWarm-50/60 p-3.5 text-xs space-y-1.5">
-                  <div className="flex items-center justify-between font-bold text-indigoDeep">
+                <div key={r.id} className="rounded-xl border border-goldWarm-100 bg-goldWarm-50/65 p-4 text-sm space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-indigoDeep">
                     <span>{r.client_name}</span>
-                    <span>{r.preferred_mode} · {r.shared_document_count} shared doc(s)</span>
+                    <span className="text-xs">{formatStatusLabel(r.preferred_mode)} · {r.shared_document_count} shared doc(s)</span>
                   </div>
-                  <p className="text-charcoal-muted">{r.client_message}</p>
-                  <Link to="/lawyer/consultations" className="inline-block font-bold text-tealMuted-700 underline">
+                  <p className="text-[13px] text-charcoal-muted leading-relaxed">{r.client_message}</p>
+                  <Link to="/lawyer/consultations" className="inline-block text-xs sm:text-[13px] font-bold text-tealMuted-700 underline pt-0.5">
                     Review & Accept / Decline →
                   </Link>
                 </div>
@@ -159,37 +159,38 @@ export const LawyerDashboardPage: React.FC = () => {
 
         {/* Right: Tasks, Deadlines & Appointments */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="saksham-card p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="saksham-card p-5 sm:p-6 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-indigoDeep flex items-center gap-2">
                 <CheckSquare className="h-4 w-4 text-tealMuted" /> Outstanding Tasks & Deadlines
               </h2>
-              <Link to="/lawyer/tasks" className="text-xs font-bold text-tealMuted-700 hover:underline">
+              <Link to="/lawyer/tasks" className="text-xs sm:text-sm font-bold text-tealMuted-700 hover:underline">
                 Manage →
               </Link>
             </div>
             {data?.tasks?.length === 0 ? (
-              <p className="text-xs text-charcoal-muted">No pending tasks.</p>
+              <p className="text-sm text-charcoal-muted">No pending tasks.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {data.tasks.slice(0, 5).map((tk: any) => (
                   <div
                     key={tk.id}
-                    className="flex items-start gap-2.5 rounded-lg border border-indigoDeep-100 bg-canvasWarm p-3 text-xs"
+                    className="flex items-start gap-3 rounded-lg border border-indigoDeep-100 bg-canvasWarm p-3.5 text-sm"
                   >
                     <input
                       type="checkbox"
+                      aria-label={`Mark ${tk.title} as complete`}
                       checked={tk.status === 'COMPLETED'}
                       onChange={() => toggleTask(tk.id)}
-                      className="mt-0.5 cursor-pointer"
+                      className="mt-1 h-4 w-4 cursor-pointer"
                     />
-                    <div className="flex-1">
-                      <div className={`font-bold ${tk.status === 'COMPLETED' ? 'line-through text-charcoal-muted' : 'text-indigoDeep'}`}>
+                    <div className="flex-1 min-w-0">
+                      <div className={`font-bold leading-snug ${tk.status === 'COMPLETED' ? 'line-through text-charcoal-muted' : 'text-indigoDeep'}`}>
                         {tk.title}
                       </div>
                       {tk.due_date_display && (
-                        <div className="text-[11px] text-tealMuted-700 font-semibold mt-0.5">
-                          Due: {tk.due_date_display} · {tk.priority}
+                        <div className="text-xs text-tealMuted-700 font-semibold mt-1">
+                          Due: {tk.due_date_display} · {formatStatusLabel(tk.priority)}
                         </div>
                       )}
                     </div>
@@ -199,31 +200,31 @@ export const LawyerDashboardPage: React.FC = () => {
             )}
           </div>
 
-          <div className="saksham-card p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="saksham-card p-5 sm:p-6 space-y-3.5">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-extrabold uppercase tracking-wider text-indigoDeep flex items-center gap-2">
                 <Calendar className="h-4 w-4 text-tealMuted" /> Upcoming Consultations
               </h2>
-              <Link to="/lawyer/appointments" className="text-xs font-bold text-tealMuted-700 hover:underline">
+              <Link to="/lawyer/appointments" className="text-xs sm:text-sm font-bold text-tealMuted-700 hover:underline">
                 Schedule →
               </Link>
             </div>
             {data?.upcoming_appointments?.length === 0 ? (
-              <p className="text-xs text-charcoal-muted">No upcoming consultations scheduled.</p>
+              <p className="text-sm text-charcoal-muted">No upcoming consultations scheduled.</p>
             ) : (
               data?.upcoming_appointments?.map((a: any) => (
-                <div key={a.id} className="rounded-lg border border-indigoDeep-100 bg-canvasWarm p-3 text-xs space-y-1">
+                <div key={a.id} className="rounded-lg border border-indigoDeep-100 bg-canvasWarm p-3.5 text-sm space-y-1">
                   <div className="font-bold text-indigoDeep">{a.title}</div>
-                  <div className="text-charcoal-muted">Client: {a.client_name}</div>
-                  <div className="font-semibold text-tealMuted-700">
-                    {a.scheduled_at ? new Date(a.scheduled_at).toLocaleString() : ''} · {a.mode}
+                  <div className="text-xs sm:text-[13px] text-charcoal-muted">Client: {a.client_name}</div>
+                  <div className="text-xs font-semibold text-tealMuted-700">
+                    {a.scheduled_at ? new Date(a.scheduled_at).toLocaleString() : ''} · {formatStatusLabel(a.mode)}
                   </div>
                 </div>
               ))
             )}
           </div>
 
-          <div className="saksham-card p-4 bg-indigoDeep-50/70 text-xs text-charcoal-muted flex items-start gap-2.5">
+          <div className="saksham-card p-4 bg-indigoDeep-50/70 text-xs sm:text-[13px] text-charcoal-muted flex items-start gap-2.5 leading-relaxed">
             <FolderLock className="h-4 w-4 shrink-0 text-indigoDeep mt-0.5" />
             <div>
               <strong className="text-indigoDeep">Client Consent Enforcement: </strong>

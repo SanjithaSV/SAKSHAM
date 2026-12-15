@@ -147,39 +147,68 @@ export const AuthPage: React.FC = () => {
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Left Form Column */}
           <div className="lg:col-span-7 saksham-card p-6 sm:p-8">
-            <div className="flex items-center gap-2 border-b border-indigoDeep-100 pb-4 mb-5">
+            <div className="mb-5">
+              <h1 className="text-xl sm:text-2xl font-extrabold text-indigoDeep">
+                {mode === 'login'
+                  ? 'Sign In to SAKSHAM'
+                  : mode === 'recover'
+                  ? 'Recover Your Password'
+                  : role === 'LAWYER'
+                  ? 'Create an Advocate Account'
+                  : 'Create Your Private Account'}
+              </h1>
+              <p className="mt-1 text-sm text-charcoal-muted">
+                {mode === 'login'
+                  ? 'Access your saved cases, private documents, or advocate workspace.'
+                  : mode === 'recover'
+                  ? 'Enter your registered email address to receive recovery instructions.'
+                  : 'Your account keeps your cases and uploaded files private under your control.'}
+              </p>
+            </div>
+
+            <div
+              role="tablist"
+              aria-label="Account actions"
+              className="grid grid-cols-3 gap-1.5 rounded-xl bg-indigoDeep-50/70 p-1 mb-6"
+            >
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'login'}
                 onClick={() => {
                   setMode('login');
                   setError('');
                 }}
-                className={`rounded-lg px-3.5 py-2 text-sm font-bold ${
-                  mode === 'login' ? 'bg-indigoDeep text-white' : 'text-charcoal-muted hover:bg-indigoDeep-50'
+                className={`rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold transition-colors ${
+                  mode === 'login' ? 'bg-indigoDeep text-white shadow-sm' : 'text-charcoal-muted hover:text-indigoDeep'
                 }`}
               >
                 Sign In
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'register'}
                 onClick={() => {
                   setMode('register');
                   setError('');
                 }}
-                className={`rounded-lg px-3.5 py-2 text-sm font-bold ${
-                  mode === 'register' ? 'bg-indigoDeep text-white' : 'text-charcoal-muted hover:bg-indigoDeep-50'
+                className={`rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold transition-colors ${
+                  mode === 'register' ? 'bg-indigoDeep text-white shadow-sm' : 'text-charcoal-muted hover:text-indigoDeep'
                 }`}
               >
                 Create Account
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={mode === 'recover'}
                 onClick={() => {
                   setMode('recover');
                   setError('');
                 }}
-                className={`rounded-lg px-3.5 py-2 text-sm font-bold ${
-                  mode === 'recover' ? 'bg-indigoDeep text-white' : 'text-charcoal-muted hover:bg-indigoDeep-50'
+                className={`rounded-lg px-2.5 py-2 text-xs sm:text-sm font-bold transition-colors ${
+                  mode === 'recover' ? 'bg-indigoDeep text-white shadow-sm' : 'text-charcoal-muted hover:text-indigoDeep'
                 }`}
               >
                 Recover Password
@@ -187,49 +216,49 @@ export const AuthPage: React.FC = () => {
             </div>
 
             {mode === 'register' && (
-              <div className="mb-5 grid grid-cols-2 gap-3">
+              <div className="mb-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setRole('CLIENT')}
-                  className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition-all ${
+                  className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition-colors ${
                     role === 'CLIENT'
                       ? 'border-tealMuted bg-tealMuted-50 text-indigoDeep ring-1 ring-tealMuted'
-                      : 'border-indigoDeep-100 bg-white text-charcoal-muted'
+                      : 'border-indigoDeep-100 bg-white text-charcoal-muted hover:bg-canvasWarm'
                   }`}
                 >
                   <User className="h-5 w-5 text-tealMuted shrink-0" />
                   <div>
-                    <div className="text-xs font-extrabold">Woman / Client</div>
-                    <div className="text-[11px]">Seeking rights & case help</div>
+                    <div className="text-sm font-extrabold">Woman / Client</div>
+                    <div className="text-xs text-charcoal-muted">Seeking rights & case help</div>
                   </div>
                 </button>
                 <button
                   type="button"
                   onClick={() => setRole('LAWYER')}
-                  className={`flex items-center gap-2.5 rounded-xl border p-3 text-left transition-all ${
+                  className={`flex items-center gap-3 rounded-xl border p-3.5 text-left transition-colors ${
                     role === 'LAWYER'
                       ? 'border-indigoDeep bg-indigoDeep-50 text-indigoDeep ring-1 ring-indigoDeep'
-                      : 'border-indigoDeep-100 bg-white text-charcoal-muted'
+                      : 'border-indigoDeep-100 bg-white text-charcoal-muted hover:bg-canvasWarm'
                   }`}
                 >
                   <Scale className="h-5 w-5 text-indigoDeep shrink-0" />
                   <div>
-                    <div className="text-xs font-extrabold">Advocate / Lawyer</div>
-                    <div className="text-[11px]">Bar-enrolled practitioner</div>
+                    <div className="text-sm font-extrabold">Advocate / Lawyer</div>
+                    <div className="text-xs text-charcoal-muted">Bar-enrolled practitioner</div>
                   </div>
                 </button>
               </div>
             )}
 
             {error && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-semibold text-red-800">
+              <div role="alert" className="mb-4 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             {recoveryNotice && (
-              <div className="mb-4 flex items-start gap-2 rounded-lg border border-tealMuted-100 bg-tealMuted-50 p-3 text-xs font-semibold text-tealMuted-700">
+              <div role="status" className="mb-4 flex items-start gap-2.5 rounded-lg border border-tealMuted-100 bg-tealMuted-50 p-3.5 text-sm font-medium text-tealMuted-700">
                 <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{recoveryNotice}</span>
               </div>
@@ -238,7 +267,9 @@ export const AuthPage: React.FC = () => {
             <form onSubmit={handleSubmit} className="space-y-4">
               {mode === 'register' && (
                 <div>
-                  <label className="saksham-label">Full Name</label>
+                  <label className="saksham-label">
+                    Full Name <span className="text-red-600">*</span>
+                  </label>
                   <input
                     type="text"
                     required
@@ -251,7 +282,9 @@ export const AuthPage: React.FC = () => {
               )}
 
               <div>
-                <label className="saksham-label">Email Address</label>
+                <label className="saksham-label">
+                  Email Address <span className="text-red-600">*</span>
+                </label>
                 <input
                   type="email"
                   required
@@ -264,14 +297,17 @@ export const AuthPage: React.FC = () => {
 
               {mode !== 'recover' && (
                 <div>
-                  <label className="saksham-label">Password {mode === 'register' && '(minimum 8 characters)'}</label>
+                  <label className="saksham-label">
+                    Password <span className="text-red-600">*</span>{' '}
+                    {mode === 'register' && <span className="font-normal text-charcoal-muted">(minimum 8 characters)</span>}
+                  </label>
                   <input
                     type="password"
                     required
                     minLength={8}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
+                    placeholder="Enter your password"
                     className="saksham-input"
                   />
                 </div>
@@ -407,29 +443,29 @@ export const AuthPage: React.FC = () => {
 
           {/* Right Info & Labelled Demo Credentials Column */}
           <div className="lg:col-span-5 space-y-5">
-            <div className="saksham-card p-5 space-y-3 border-l-4 border-l-tealMuted">
+            <div className="saksham-card p-6 space-y-3.5 border-l-4 border-l-tealMuted">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-tealMuted-700">
                 <KeyRound className="h-4 w-4" /> Instant Demonstration Accounts
               </div>
-              <p className="text-xs text-charcoal-muted leading-relaxed">
+              <p className="text-sm text-charcoal-muted leading-relaxed">
                 Explore both interconnected layers of SAKSHAM immediately using clearly labelled{' '}
                 <strong>[DEMO]</strong> accounts pre-loaded with a Mysuru inheritance & mutation matter:
               </p>
 
-              <div className="space-y-2.5 pt-1">
+              <div className="space-y-3 pt-1">
                 <button
                   type="button"
                   disabled={submitting}
                   onClick={() => quickDemoLogin('ananya.demo@saksham.example')}
-                  className="w-full rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3 text-left hover:border-tealMuted hover:bg-white transition-all"
+                  className="w-full rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3.5 text-left hover:border-tealMuted hover:bg-white transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-indigoDeep">1. Demo Client Experience</span>
-                    <span className="rounded bg-tealMuted-50 px-2 py-0.5 text-[10px] font-bold text-tealMuted-700">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-extrabold text-indigoDeep">1. Demo Client Experience</span>
+                    <span className="rounded bg-tealMuted-50 px-2.5 py-0.5 text-xs font-bold text-tealMuted-700 shrink-0">
                       One-Click Sign In
                     </span>
                   </div>
-                  <div className="mt-1 text-xs text-charcoal-muted">
+                  <div className="mt-1.5 text-xs sm:text-[13px] text-charcoal-muted leading-relaxed">
                     <strong>Ananya Rao (Demo Client)</strong> · View supportive dashboard, private vs shared documents,
                     and lawyer requests.
                   </div>
@@ -439,15 +475,15 @@ export const AuthPage: React.FC = () => {
                   type="button"
                   disabled={submitting}
                   onClick={() => quickDemoLogin('meera.kulkarni.demo@saksham.example')}
-                  className="w-full rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3 text-left hover:border-indigoDeep hover:bg-white transition-all"
+                  className="w-full rounded-xl border border-indigoDeep-100 bg-canvasWarm p-3.5 text-left hover:border-indigoDeep hover:bg-white transition-colors"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-extrabold text-indigoDeep">2. Demo Lawyer Workspace</span>
-                    <span className="rounded bg-indigoDeep-50 px-2 py-0.5 text-[10px] font-bold text-indigoDeep">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-extrabold text-indigoDeep">2. Demo Lawyer Workspace</span>
+                    <span className="rounded bg-indigoDeep-50 px-2.5 py-0.5 text-xs font-bold text-indigoDeep shrink-0">
                       One-Click Sign In
                     </span>
                   </div>
-                  <div className="mt-1 text-xs text-charcoal-muted">
+                  <div className="mt-1.5 text-xs sm:text-[13px] text-charcoal-muted leading-relaxed">
                     <strong>Adv. Meera Kulkarni [DEMO PROFILE]</strong> · Inspect structured facts, consented evidence,
                     statutory research & drafting studio.
                   </div>
@@ -455,14 +491,14 @@ export const AuthPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="saksham-card p-5 space-y-2.5">
+            <div className="saksham-card p-6 space-y-3">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigoDeep">
                 <Lock className="h-4 w-4 text-tealMuted" /> Privacy Guarantees
               </div>
-              <p className="text-xs text-charcoal-muted leading-relaxed">
+              <p className="text-sm text-charcoal-muted leading-relaxed">
                 • <strong>No Aadhaar required:</strong> Create an account using only an email address and password.
               </p>
-              <p className="text-xs text-charcoal-muted leading-relaxed">
+              <p className="text-sm text-charcoal-muted leading-relaxed">
                 • <strong>Explore without signing in:</strong> You can still browse{' '}
                 <Link to="/rights" className="text-tealMuted-700 font-bold underline">
                   Understand My Rights
